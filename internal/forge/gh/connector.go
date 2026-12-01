@@ -31,6 +31,7 @@ var (
 type Connector struct {
 	Backend        subshelldomain.Querier
 	BrowserEnabled browserdomain.BrowserEnabled
+	FinalMessages  stringslice.Collector
 	Frontend       subshelldomain.Runner
 	Log            print.Logger
 }
