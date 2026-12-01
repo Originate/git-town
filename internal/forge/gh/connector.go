@@ -51,7 +51,7 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 		if data.Interactive.IsEnabled() {
 			var bodyFilePath string
 			var err error
-			bodyFilePath, err = createProposalFile(args, body)
+			bodyFilePath, err = createProposalFile(body)
 			if err == nil {
 				defer func() {
 					_ = os.Remove(bodyFilePath)
@@ -255,7 +255,8 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 	return result
 }
 
-func createProposalFile(body gitdomain.ProposalBody) (filename string, err error) {
+// createProposalFile creates the temporary file needed for creating a proposal interactively
+func createProposalFile(body gitdomain.ProposalBody) (filename string, err error) { //nolint:nonamedreturns
 	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
 	if err != nil {
 		return "", err
