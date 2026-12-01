@@ -49,21 +49,12 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 	}
 	if hasBody {
 		if data.Interactive.IsEnabled() {
-			bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
+			var err error
+			args, err = makeInteractive(args, body)
 			if err != nil {
-				return err
+				self.FinalMessages.Addf(messages.ProposeCannotCreateTempFile, err.Error())
+				args = append(args, "--body="+body.String())
 			}
-			defer func() {
-				_ = os.Remove(bodyFile.Name())
-			}()
-			if _, err := bodyFile.WriteString(body.String()); err != nil {
-				_ = bodyFile.Close()
-				return err
-			}
-			if err := bodyFile.Close(); err != nil {
-				return err
-			}
-			args = append(args, "--body-file="+bodyFile.Name(), "--editor")
 		} else {
 			args = append(args, "--body="+body.String())
 		}
@@ -257,6 +248,25 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 		}
 	}
 	return result
+}
+
+func makeInteractive(args []string, body gitdomain.ProposalBody) ([]string, error) {
+	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
+	if err != nil {
+		return args, err
+	}
+	defer func() {
+		_ = os.Remove(bodyFile.Name())
+	}()
+	if _, err := bodyFile.WriteString(body.String()); err != nil {
+		_ = bodyFile.Close()
+		return args, err
+	}
+	if err := bodyFile.Close(); err != nil {
+		return args, err
+	}
+	args = append(args, "--body-file="+bodyFile.Name(), "--editor")
+	return args, nil
 }
 
 var (
