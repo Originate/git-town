@@ -51,7 +51,7 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 		if data.Interactive.IsEnabled() {
 			var bodyFilePath string
 			var err error
-			args, bodyFilePath, err = interactiveProposal(args, body)
+			args, bodyFilePath, err = prepareInteractiveProposal(args, body)
 			if err == nil {
 				defer func() {
 					_ = os.Remove(bodyFilePath)
@@ -254,9 +254,9 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 	return result
 }
 
-// interactiveProposal writes the given body into a temp file and adds the arguments to edit it to the given args.
+// prepareInteractiveProposal writes the given body into a temp file and adds the arguments to edit it to the given args.
 // The caller must remove the temp file at the returned path once it is no longer needed.
-func interactiveProposal(args []string, body gitdomain.ProposalBody) ([]string, string, error) {
+func prepareInteractiveProposal(args []string, body gitdomain.ProposalBody) ([]string, string, error) {
 	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
 	if err != nil {
 		return args, "", err
