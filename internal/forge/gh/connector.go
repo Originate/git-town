@@ -254,8 +254,6 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 	return result
 }
 
-// prepareInteractiveProposal writes the given body into a temp file and adds the arguments to edit it to the given args.
-// The caller must remove the temp file at the returned path once it is no longer needed.
 func prepareInteractiveProposal(args []string, body gitdomain.ProposalBody) ([]string, string, error) {
 	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
 	if err != nil {
