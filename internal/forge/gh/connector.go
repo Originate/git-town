@@ -50,15 +50,15 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 	if hasBody {
 		if data.Interactive.IsEnabled() {
 			var err error
-			args, err = makeInteractive(args, body)
-			if err != nil {
-				self.FinalMessages.Addf(messages.ProposeCannotCreateTempFile, err.Error())
-				args = append(args, "--body="+body.String())
+			args, err = interactiveProposal(args, body)
+			if err == nil {
+				goto Continue
 			}
-		} else {
-			args = append(args, "--body="+body.String())
+			self.FinalMessages.Addf(messages.ProposeCannotCreateTempFile, err.Error())
 		}
+		args = append(args, "--body="+body.String())
 	}
+Continue:
 	infoMissing := !hasTitle || !hasBody
 	if infoMissing && data.Interactive.IsDisabled() {
 		args = append(args, "--fill")
@@ -250,7 +250,7 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 	return result
 }
 
-func makeInteractive(args []string, body gitdomain.ProposalBody) ([]string, error) {
+func interactiveProposal(args []string, body gitdomain.ProposalBody) ([]string, error) {
 	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
 	if err != nil {
 		return args, err
