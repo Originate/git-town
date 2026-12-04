@@ -72,6 +72,9 @@ doc: install node_modules ${RTA}  # tests the documentation
 fix: ${TRIDENT}  # runs all linters and auto-fixes
 	$(TRIDENT) fix
 
+full: ${TRIDENT} ${RTA}
+	@$(TRIDENT) full --test=doc
+
 fix-optioncompare-in-tests:
 	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
 
@@ -178,10 +181,6 @@ stats-release:  # displays statistics about the changes since the last release
 test: install node_modules ${RTA}  # runs all the tests
 	@$(TRIDENT) pitstop --test=doc
 	@make --no-print-directory cuke
-
-.PHONY: test
-test-all: install node_modules ${RTA}  # runs all the tests
-	@$(TRIDENT) pitstop --scope=all --test=doc+unit
 
 test-go: ${RTA}  # smoke tests while working on the Go code
 	@$(CONC) --show=names \
