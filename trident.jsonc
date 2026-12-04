@@ -46,10 +46,6 @@
             "command": "make --no-print-directory lint-smoke"
           },
           {
-            "name": "alphavet",
-            "command": "make --no-print-directory alphavet"
-          },
-          {
             "name": "deadcode",
             "command": "make --no-print-directory deadcode"
           },

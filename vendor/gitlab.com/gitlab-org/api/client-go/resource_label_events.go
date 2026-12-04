@@ -85,8 +85,7 @@ type ListLabelEventsOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#list-project-issue-label-events
 func (s *ResourceLabelEventsService) ListIssueLabelEvents(pid any, issue int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
-	return do[[]*LabelEvent](
-		s.client,
+	return do[[]*LabelEvent](s.client,
 		withPath("projects/%s/issues/%d/resource_label_events", ProjectID{pid}, issue),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -98,8 +97,7 @@ func (s *ResourceLabelEventsService) ListIssueLabelEvents(pid any, issue int64, 
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#get-single-issue-label-event
 func (s *ResourceLabelEventsService) GetIssueLabelEvent(pid any, issue int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
-	return do[*LabelEvent](
-		s.client,
+	return do[*LabelEvent](s.client,
 		withPath("projects/%s/issues/%d/resource_label_events/%d", ProjectID{pid}, issue, event),
 		withRequestOpts(options...),
 	)
@@ -112,8 +110,7 @@ func (s *ResourceLabelEventsService) GetIssueLabelEvent(pid any, issue int64, ev
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#list-group-epic-label-events
 func (s *ResourceLabelEventsService) ListGroupEpicLabelEvents(gid any, epic int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
-	return do[[]*LabelEvent](
-		s.client,
+	return do[[]*LabelEvent](s.client,
 		withPath("groups/%s/epics/%d/resource_label_events", GroupID{gid}, epic),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -126,8 +123,7 @@ func (s *ResourceLabelEventsService) ListGroupEpicLabelEvents(gid any, epic int6
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#get-single-epic-label-event
 func (s *ResourceLabelEventsService) GetGroupEpicLabelEvent(gid any, epic int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
-	return do[*LabelEvent](
-		s.client,
+	return do[*LabelEvent](s.client,
 		withPath("groups/%s/epics/%d/resource_label_events/%d", GroupID{gid}, epic, event),
 		withRequestOpts(options...),
 	)
@@ -139,8 +135,7 @@ func (s *ResourceLabelEventsService) GetGroupEpicLabelEvent(gid any, epic int64,
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#list-project-merge-request-label-events
 func (s *ResourceLabelEventsService) ListMergeRequestsLabelEvents(pid any, request int64, opt *ListLabelEventsOptions, options ...RequestOptionFunc) ([]*LabelEvent, *Response, error) {
-	return do[[]*LabelEvent](
-		s.client,
+	return do[[]*LabelEvent](s.client,
 		withPath("projects/%s/merge_requests/%d/resource_label_events", ProjectID{pid}, request),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -152,8 +147,7 @@ func (s *ResourceLabelEventsService) ListMergeRequestsLabelEvents(pid any, reque
 // GitLab API docs:
 // https://docs.gitlab.com/api/resource_label_events/#get-single-merge-request-label-event
 func (s *ResourceLabelEventsService) GetMergeRequestLabelEvent(pid any, request int64, event int64, options ...RequestOptionFunc) (*LabelEvent, *Response, error) {
-	return do[*LabelEvent](
-		s.client,
+	return do[*LabelEvent](s.client,
 		withPath("projects/%s/merge_requests/%d/resource_label_events/%d", ProjectID{pid}, request, event),
 		withRequestOpts(options...),
 	)

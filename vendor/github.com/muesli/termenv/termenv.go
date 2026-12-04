@@ -7,8 +7,10 @@ import (
 	"github.com/mattn/go-isatty"
 )
 
-// ErrStatusReport gets returned when the terminal can't be queried.
-var ErrStatusReport = errors.New("unable to retrieve status report")
+var (
+	// ErrStatusReport gets returned when the terminal can't be queried.
+	ErrStatusReport = errors.New("unable to retrieve status report")
+)
 
 const (
 	// Escape character.

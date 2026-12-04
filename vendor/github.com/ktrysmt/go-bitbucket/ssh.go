@@ -34,7 +34,7 @@ func decodeSSHKey(response interface{}) (*SSHKey, error) {
 		return nil, DecodeError(respMap)
 	}
 
-	sshKey := new(SSHKey)
+	var sshKey = new(SSHKey)
 	err := mapstructure.Decode(respMap, sshKey)
 	if err != nil {
 		return nil, err

@@ -11,11 +11,13 @@ delete-empty-folders 0.0.2
 depth 1.2.1
 dprint 0.65.0
 exhaustruct 5.2.0
+gherkin-lint 4.2.4
 ghokin 3.10.0
 gofumpt 0.12.0
 golangci-lint 2.15.0
 goreleaser 1.26.2
 govulncheck 1.9.0
+hadolint 2.15.1
 ireturn 0.4.1
 keep-sorted 0.11.0
 lefthook 2.2.2

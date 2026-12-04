@@ -7,8 +7,6 @@ import (
 	"io"
 	"io/ioutil"
 	"strings"
-
-	"github.com/cucumber/messages/go/v21"
 )
 
 func Messages(

@@ -143,7 +143,6 @@ const (
 func (t RuleType) IsEOF() bool {
 	return t == RuleTypeEOF
 }
-
 func (t RuleType) Name() string {
 	switch t {
 	case RuleTypeEOF:
@@ -235,7 +234,7 @@ func (a *parseError) Error() string {
 type parseErrors []error
 
 func (pe parseErrors) Error() string {
-	ret := []string{"Parser errors:"}
+	var ret = []string{"Parser errors:"}
 	for i := range pe {
 		ret = append(ret, pe[i].Error())
 	}
@@ -480,7 +479,7 @@ func (ctxt *parseContext) matchAt0(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 0 - Start"
-	expectedTokens := []string{"#EOF", "#Language", "#TagLine", "#FeatureLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#EOF", "#Language", "#TagLine", "#FeatureLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -493,7 +492,7 @@ func (ctxt *parseContext) matchAt0(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 0, err
 }
 
@@ -518,7 +517,7 @@ func (ctxt *parseContext) matchAt1(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 1 - GherkinDocument:0>Feature:0>FeatureHeader:0>#Language:0"
-	expectedTokens := []string{"#TagLine", "#FeatureLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#TagLine", "#FeatureLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -531,7 +530,7 @@ func (ctxt *parseContext) matchAt1(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 1, err
 }
 
@@ -556,7 +555,7 @@ func (ctxt *parseContext) matchAt2(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 2 - GherkinDocument:0>Feature:0>FeatureHeader:1>Tags:0>#TagLine:0"
-	expectedTokens := []string{"#TagLine", "#FeatureLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#TagLine", "#FeatureLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -569,7 +568,7 @@ func (ctxt *parseContext) matchAt2(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 2, err
 }
 
@@ -634,7 +633,7 @@ func (ctxt *parseContext) matchAt3(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 3 - GherkinDocument:0>Feature:0>FeatureHeader:2>#FeatureLine:0"
-	expectedTokens := []string{"#EOF", "#Empty", "#Comment", "#BackgroundLine", "#TagLine", "#ScenarioLine", "#RuleLine", "#Other"}
+	var expectedTokens = []string{"#EOF", "#Empty", "#Comment", "#BackgroundLine", "#TagLine", "#ScenarioLine", "#RuleLine", "#Other"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -647,7 +646,7 @@ func (ctxt *parseContext) matchAt3(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 3, err
 }
 
@@ -725,7 +724,7 @@ func (ctxt *parseContext) matchAt4(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 4, err
 }
 
@@ -1171,7 +1170,7 @@ func (ctxt *parseContext) matchAt10(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 10, err
 }
 
@@ -1197,7 +1196,7 @@ func (ctxt *parseContext) matchAt11(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 11 - GherkinDocument:0>Feature:2>ScenarioDefinition:0>Tags:0>#TagLine:0"
-	expectedTokens := []string{"#TagLine", "#ScenarioLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#TagLine", "#ScenarioLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -1210,7 +1209,7 @@ func (ctxt *parseContext) matchAt11(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 11, err
 }
 
@@ -1293,7 +1292,7 @@ func (ctxt *parseContext) matchAt12(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 12 - GherkinDocument:0>Feature:2>ScenarioDefinition:1>Scenario:0>#ScenarioLine:0"
-	expectedTokens := []string{"#EOF", "#Empty", "#Comment", "#StepLine", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Other"}
+	var expectedTokens = []string{"#EOF", "#Empty", "#Comment", "#StepLine", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Other"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -1306,7 +1305,7 @@ func (ctxt *parseContext) matchAt12(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 12, err
 }
 
@@ -1404,7 +1403,7 @@ func (ctxt *parseContext) matchAt13(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 13, err
 }
 
@@ -1512,7 +1511,7 @@ func (ctxt *parseContext) matchAt14(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 14, err
 }
 
@@ -1628,7 +1627,7 @@ func (ctxt *parseContext) matchAt15(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 15, err
 }
 
@@ -2024,7 +2023,7 @@ func (ctxt *parseContext) matchAt20(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 20, err
 }
 
@@ -2121,7 +2120,7 @@ func (ctxt *parseContext) matchAt21(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 21 - GherkinDocument:0>Feature:2>ScenarioDefinition:1>Scenario:3>ExamplesDefinition:1>Examples:2>ExamplesTable:0>#TableRow:0"
-	expectedTokens := []string{"#EOF", "#TableRow", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#EOF", "#TableRow", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -2134,7 +2133,7 @@ func (ctxt *parseContext) matchAt21(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 21, err
 }
 
@@ -2159,7 +2158,7 @@ func (ctxt *parseContext) matchAt22(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 22 - GherkinDocument:0>Feature:3>Rule:0>RuleHeader:0>Tags:0>#TagLine:0"
-	expectedTokens := []string{"#TagLine", "#RuleLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#TagLine", "#RuleLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -2172,7 +2171,7 @@ func (ctxt *parseContext) matchAt22(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 22, err
 }
 
@@ -2240,7 +2239,7 @@ func (ctxt *parseContext) matchAt23(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 23 - GherkinDocument:0>Feature:3>Rule:0>RuleHeader:1>#RuleLine:0"
-	expectedTokens := []string{"#EOF", "#Empty", "#Comment", "#BackgroundLine", "#TagLine", "#ScenarioLine", "#RuleLine", "#Other"}
+	var expectedTokens = []string{"#EOF", "#Empty", "#Comment", "#BackgroundLine", "#TagLine", "#ScenarioLine", "#RuleLine", "#Other"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -2253,7 +2252,7 @@ func (ctxt *parseContext) matchAt23(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 23, err
 }
 
@@ -2334,7 +2333,7 @@ func (ctxt *parseContext) matchAt24(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 24, err
 }
 
@@ -2795,7 +2794,7 @@ func (ctxt *parseContext) matchAt30(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 30, err
 }
 
@@ -2821,7 +2820,7 @@ func (ctxt *parseContext) matchAt31(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 31 - GherkinDocument:0>Feature:3>Rule:2>ScenarioDefinition:0>Tags:0>#TagLine:0"
-	expectedTokens := []string{"#TagLine", "#ScenarioLine", "#Comment", "#Empty"}
+	var expectedTokens = []string{"#TagLine", "#ScenarioLine", "#Comment", "#Empty"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -2834,7 +2833,7 @@ func (ctxt *parseContext) matchAt31(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 31, err
 }
 
@@ -2920,7 +2919,7 @@ func (ctxt *parseContext) matchAt32(line *Line) (newState int, err error) {
 	}
 
 	// var stateComment = "State: 32 - GherkinDocument:0>Feature:3>Rule:2>ScenarioDefinition:1>Scenario:0>#ScenarioLine:0"
-	expectedTokens := []string{"#EOF", "#Empty", "#Comment", "#StepLine", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Other"}
+	var expectedTokens = []string{"#EOF", "#Empty", "#Comment", "#StepLine", "#TagLine", "#ExamplesLine", "#ScenarioLine", "#RuleLine", "#Other"}
 	if line.IsEof() {
 		err = &parseError{
 			msg: fmt.Sprintf("unexpected end of file, expected: %s", strings.Join(expectedTokens, ", ")),
@@ -2933,7 +2932,7 @@ func (ctxt *parseContext) matchAt32(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 32, err
 }
 
@@ -3034,7 +3033,7 @@ func (ctxt *parseContext) matchAt33(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 33, err
 }
 
@@ -3145,7 +3144,7 @@ func (ctxt *parseContext) matchAt34(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 34, err
 }
 
@@ -3264,7 +3263,7 @@ func (ctxt *parseContext) matchAt35(line *Line) (newState int, err error) {
 		}
 	}
 	// if (ctxt.p.stopAtFirstError) throw error;
-	// ctxt.addError(err)
+	//ctxt.addError(err)
 	return 35, err
 }
 
@@ -4732,7 +4731,6 @@ func (ctxt *parseContext) isMatchEOF(line *Line) bool {
 	ok, _, _ := ctxt.matchEOF(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchEOF(line *Line) (bool, *Token, error) {
 	return ctxt.m.MatchEOF(line)
 }
@@ -4741,7 +4739,6 @@ func (ctxt *parseContext) isMatchEmpty(line *Line) bool {
 	ok, _, _ := ctxt.matchEmpty(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchEmpty(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4753,7 +4750,6 @@ func (ctxt *parseContext) isMatchComment(line *Line) bool {
 	ok, _, _ := ctxt.matchComment(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchComment(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4765,7 +4761,6 @@ func (ctxt *parseContext) isMatchTagLine(line *Line) bool {
 	ok, _, _ := ctxt.matchTagLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchTagLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4777,7 +4772,6 @@ func (ctxt *parseContext) isMatchFeatureLine(line *Line) bool {
 	ok, _, _ := ctxt.matchFeatureLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchFeatureLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4789,7 +4783,6 @@ func (ctxt *parseContext) isMatchRuleLine(line *Line) bool {
 	ok, _, _ := ctxt.matchRuleLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchRuleLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4801,7 +4794,6 @@ func (ctxt *parseContext) isMatchBackgroundLine(line *Line) bool {
 	ok, _, _ := ctxt.matchBackgroundLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchBackgroundLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4813,7 +4805,6 @@ func (ctxt *parseContext) isMatchScenarioLine(line *Line) bool {
 	ok, _, _ := ctxt.matchScenarioLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchScenarioLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4825,7 +4816,6 @@ func (ctxt *parseContext) isMatchExamplesLine(line *Line) bool {
 	ok, _, _ := ctxt.matchExamplesLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchExamplesLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4837,7 +4827,6 @@ func (ctxt *parseContext) isMatchStepLine(line *Line) bool {
 	ok, _, _ := ctxt.matchStepLine(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchStepLine(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4849,7 +4838,6 @@ func (ctxt *parseContext) isMatchDocStringSeparator(line *Line) bool {
 	ok, _, _ := ctxt.matchDocStringSeparator(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchDocStringSeparator(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4861,7 +4849,6 @@ func (ctxt *parseContext) isMatchTableRow(line *Line) bool {
 	ok, _, _ := ctxt.matchTableRow(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchTableRow(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4873,7 +4860,6 @@ func (ctxt *parseContext) isMatchLanguage(line *Line) bool {
 	ok, _, _ := ctxt.matchLanguage(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchLanguage(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil
@@ -4885,7 +4871,6 @@ func (ctxt *parseContext) isMatchOther(line *Line) bool {
 	ok, _, _ := ctxt.matchOther(line)
 	return ok
 }
-
 func (ctxt *parseContext) matchOther(line *Line) (bool, *Token, error) {
 	if line.IsEof() {
 		return false, nil, nil

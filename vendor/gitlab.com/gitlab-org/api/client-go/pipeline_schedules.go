@@ -91,8 +91,7 @@ type ListPipelineSchedulesOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#get-all-pipeline-schedules
 func (s *PipelineSchedulesService) ListPipelineSchedules(pid any, opt *ListPipelineSchedulesOptions, options ...RequestOptionFunc) ([]*PipelineSchedule, *Response, error) {
-	return do[[]*PipelineSchedule](
-		s.client,
+	return do[[]*PipelineSchedule](s.client,
 		withPath("projects/%s/pipeline_schedules", ProjectID{pid}),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -104,8 +103,7 @@ func (s *PipelineSchedulesService) ListPipelineSchedules(pid any, opt *ListPipel
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#get-a-single-pipeline-schedule
 func (s *PipelineSchedulesService) GetPipelineSchedule(pid any, schedule int64, options ...RequestOptionFunc) (*PipelineSchedule, *Response, error) {
-	return do[*PipelineSchedule](
-		s.client,
+	return do[*PipelineSchedule](s.client,
 		withPath("projects/%s/pipeline_schedules/%d", ProjectID{pid}, schedule),
 		withRequestOpts(options...),
 	)
@@ -126,8 +124,7 @@ type ListPipelinesTriggeredByScheduleOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#get-all-pipelines-triggered-by-a-pipeline-schedule
 func (s *PipelineSchedulesService) ListPipelinesTriggeredBySchedule(pid any, schedule int64, opt *ListPipelinesTriggeredByScheduleOptions, options ...RequestOptionFunc) ([]*Pipeline, *Response, error) {
-	return do[[]*Pipeline](
-		s.client,
+	return do[[]*Pipeline](s.client,
 		withPath("projects/%s/pipeline_schedules/%d/pipelines", ProjectID{pid}, schedule),
 		withAPIOpts(opt),
 		withRequestOpts(options...),
@@ -153,8 +150,7 @@ type CreatePipelineScheduleOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#create-a-new-pipeline-schedule
 func (s *PipelineSchedulesService) CreatePipelineSchedule(pid any, opt *CreatePipelineScheduleOptions, options ...RequestOptionFunc) (*PipelineSchedule, *Response, error) {
-	return do[*PipelineSchedule](
-		s.client,
+	return do[*PipelineSchedule](s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/pipeline_schedules", ProjectID{pid}),
 		withAPIOpts(opt),
@@ -181,8 +177,7 @@ type EditPipelineScheduleOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#edit-a-pipeline-schedule
 func (s *PipelineSchedulesService) EditPipelineSchedule(pid any, schedule int64, opt *EditPipelineScheduleOptions, options ...RequestOptionFunc) (*PipelineSchedule, *Response, error) {
-	return do[*PipelineSchedule](
-		s.client,
+	return do[*PipelineSchedule](s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/pipeline_schedules/%d", ProjectID{pid}, schedule),
 		withAPIOpts(opt),
@@ -196,8 +191,7 @@ func (s *PipelineSchedulesService) EditPipelineSchedule(pid any, schedule int64,
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#take-ownership-of-a-pipeline-schedule
 func (s *PipelineSchedulesService) TakeOwnershipOfPipelineSchedule(pid any, schedule int64, options ...RequestOptionFunc) (*PipelineSchedule, *Response, error) {
-	return do[*PipelineSchedule](
-		s.client,
+	return do[*PipelineSchedule](s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/pipeline_schedules/%d/take_ownership", ProjectID{pid}, schedule),
 		withRequestOpts(options...),
@@ -209,8 +203,7 @@ func (s *PipelineSchedulesService) TakeOwnershipOfPipelineSchedule(pid any, sche
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#delete-a-pipeline-schedule
 func (s *PipelineSchedulesService) DeletePipelineSchedule(pid any, schedule int64, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](
-		s.client,
+	_, resp, err := do[none](s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/pipeline_schedules/%d", ProjectID{pid}, schedule),
 		withRequestOpts(options...),
@@ -223,8 +216,7 @@ func (s *PipelineSchedulesService) DeletePipelineSchedule(pid any, schedule int6
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#run-a-scheduled-pipeline-immediately
 func (s *PipelineSchedulesService) RunPipelineSchedule(pid any, schedule int64, options ...RequestOptionFunc) (*Response, error) {
-	_, resp, err := do[none](
-		s.client,
+	_, resp, err := do[none](s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/pipeline_schedules/%d/play", ProjectID{pid}, schedule),
 		withRequestOpts(options...),
@@ -248,8 +240,7 @@ type CreatePipelineScheduleVariableOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#create-a-new-pipeline-schedule
 func (s *PipelineSchedulesService) CreatePipelineScheduleVariable(pid any, schedule int64, opt *CreatePipelineScheduleVariableOptions, options ...RequestOptionFunc) (*PipelineVariable, *Response, error) {
-	return do[*PipelineVariable](
-		s.client,
+	return do[*PipelineVariable](s.client,
 		withMethod(http.MethodPost),
 		withPath("projects/%s/pipeline_schedules/%d/variables", ProjectID{pid}, schedule),
 		withAPIOpts(opt),
@@ -272,8 +263,7 @@ type EditPipelineScheduleVariableOptions struct {
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#edit-a-pipeline-schedule-variable
 func (s *PipelineSchedulesService) EditPipelineScheduleVariable(pid any, schedule int64, key string, opt *EditPipelineScheduleVariableOptions, options ...RequestOptionFunc) (*PipelineVariable, *Response, error) {
-	return do[*PipelineVariable](
-		s.client,
+	return do[*PipelineVariable](s.client,
 		withMethod(http.MethodPut),
 		withPath("projects/%s/pipeline_schedules/%d/variables/%s", ProjectID{pid}, schedule, NoEscape{key}),
 		withAPIOpts(opt),
@@ -286,8 +276,7 @@ func (s *PipelineSchedulesService) EditPipelineScheduleVariable(pid any, schedul
 // GitLab API docs:
 // https://docs.gitlab.com/api/pipeline_schedules/#delete-a-pipeline-schedule-variable
 func (s *PipelineSchedulesService) DeletePipelineScheduleVariable(pid any, schedule int64, key string, options ...RequestOptionFunc) (*PipelineVariable, *Response, error) {
-	return do[*PipelineVariable](
-		s.client,
+	return do[*PipelineVariable](s.client,
 		withMethod(http.MethodDelete),
 		withPath("projects/%s/pipeline_schedules/%d/variables/%s", ProjectID{pid}, schedule, NoEscape{key}),
 		withRequestOpts(options...),

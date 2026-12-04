@@ -123,7 +123,7 @@ func query(msg []byte) ([]byte, error) {
 	cds := copyData{
 		dwData: agentCopydataID,
 		cbData: uint32(len(mapNameBytesZ)),
-		lpData: unsafe.Pointer(&mapNameBytesZ[0]),
+		lpData: unsafe.Pointer(&(mapNameBytesZ[0])),
 	}
 
 	var result uintptr

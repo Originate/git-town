@@ -33,7 +33,7 @@ func decodeDeployKey(response interface{}) (*DeployKey, error) {
 		return nil, DecodeError(respMap)
 	}
 
-	deployKey := new(DeployKey)
+	var deployKey = new(DeployKey)
 	err := mapstructure.Decode(respMap, deployKey)
 	if err != nil {
 		return nil, err

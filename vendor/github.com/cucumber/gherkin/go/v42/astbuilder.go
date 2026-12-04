@@ -1,11 +1,8 @@
 package gherkin
 
 import (
-	"strings"
-
 	"github.com/cucumber/messages/go/v34"
-
-	"github.com/cucumber/messages/go/v21"
+	"strings"
 )
 
 type AstBuilder interface {
@@ -69,7 +66,7 @@ func (a *astNode) getToken(tt TokenType) *Token {
 }
 
 func (a *astNode) getTokens(tt TokenType) []*Token {
-	items := a.getItems(tt.RuleType())
+	var items = a.getItems(tt.RuleType())
 	var tokens []*Token
 	for i := range items {
 		if val, ok := items[i].(*Token); ok {

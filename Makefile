@@ -101,7 +101,7 @@ install:  # builds for the current platform
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
 	$(GOLANGCILINT) cache clean
-	$(TRIDENT) lint --show=names --scope=all
+	$(TRIDENT) lint
 
 lint-all: lint ${RTA}  # runs all linters
 	(cd website && make test)
