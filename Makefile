@@ -168,7 +168,7 @@ lint-use-equal:
 ps: ${TRIDENT}  # runs the pitstop command
 	@$(TRIDENT) pitstop --test=doc
 
-setup-githooks: ${TRIDENT}  ## installs a Git pre-commit hook that auto-formats code
+setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
 
 stats: ${RTA}  # shows code statistics
