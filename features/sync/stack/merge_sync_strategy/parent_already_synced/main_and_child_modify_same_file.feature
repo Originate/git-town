@@ -39,6 +39,14 @@ Feature: stop on a real conflict when the parent already merged a conflicting ch
       CONFLICT (content): Merge conflict in file
       """
     And no merge is now in progress
+    And these commits exist now
+      | BRANCH   | LOCATION      | MESSAGE                               |
+      | main     | local, origin | main commit                           |
+      |          |               | main update                           |
+      | branch-1 | local, origin | branch-1 commit                       |
+      |          |               | Merge branch 'main' into branch-1     |
+      | branch-2 | local, origin | branch-2 commit                       |
+      |          |               | Merge branch 'branch-1' into branch-2 |
     And file "file" now has content:
       """
       line 1
