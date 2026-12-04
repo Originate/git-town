@@ -15,10 +15,8 @@ Feature: auto-resolve a phantom conflict when parent and child already contain a
       | NAME     | TYPE    | PARENT   | LOCATIONS     |
       | branch-2 | feature | branch-1 | local, origin |
     And the commits
-      | BRANCH | LOCATION      | MESSAGE     | FILE NAME | FILE CONTENT                           |
-      | main   | local, origin | main update | file      | line 1\nline 2\nline 3 changed by main |
-    And the commits
       | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                                                                   |
+      | main     | local, origin | main update     | file      | line 1\nline 2\nline 3 changed by main                                         |
       | branch-2 | local, origin | branch-2 commit | file      | line 1 changed by branch-1\nline 2 changed by branch-2\nline 3 changed by main |
     And Git setting "git-town.sync-feature-strategy" is "merge"
     And origin ships the "branch-1" branch using the "squash-merge" ship-strategy
