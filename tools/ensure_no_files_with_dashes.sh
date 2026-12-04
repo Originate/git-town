@@ -16,7 +16,6 @@ files_with_dashes=$(find . -name '*-*' |
 	grep -v './website' |
 	grep -v '.run-that-app' |
 	grep -v 'text-runner.jsonc' |
-	grep -v './rumdl-changelog.toml' |
 	grep -v './cucumber-sort.json' |
 	grep -v './.gherkin-*' |
 	grep -v './text-runner' |
