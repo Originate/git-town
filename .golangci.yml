@@ -1,4 +1,5 @@
 version: "2"
+
 linters:
   default: all
   disable:
@@ -127,17 +128,6 @@ linters:
         text: receiver name should be a reflection of its identity
       - path: (.+)\.go$
         text: Using the variable on range scope `(input|expected)` in function literal
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
-formatters:
-  enable:
-    - gofmt
-    - gofumpt
-    - goimports
-  exclusions:
-    generated: lax
     paths:
       - third_party$
       - builtin$
