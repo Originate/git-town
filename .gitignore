@@ -26,7 +26,7 @@ tools/rta*
 tools/scc*
 tools/shellcheck*
 tools/shfmt*
-tools/tricorder*
+tools/trident*
 website/bin/
 website/book/
 www/

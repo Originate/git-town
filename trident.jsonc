@@ -1,8 +1,6 @@
 {
-  "$schema": "https://github.com/kevgo/trident/raw/refs/heads/main/docs/schema.json",
-
+  "$schema": "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json",
   "ignore-files": ["dist/", "node_modules/", "vendor/", ".rumdl_cache/"],
-
   "stacks": {
     "go": {
       "fix": {
@@ -112,7 +110,13 @@
             "command": "make --no-print-directory lint-configfile"
           }
         ]
-      }
+      },
+      "test": [
+        {
+          "name": "unit",
+          "command": "make --no-print-directory unit"
+        }
+      ]
     },
     "markdown": {
       "fix": {
@@ -125,19 +129,16 @@
       }
     }
   },
-
   "applications": {
-    "keep-sorted": { "enabled": true, "ignore-files": ["Makefile"] }
+    "keep-sorted": {
+      "enabled": true,
+      "ignore-files": ["Makefile"]
+    }
   },
-
-  "tests": [
+  "global-test": [
     {
       "name": "doc",
       "command": "make --no-print-directory doc"
-    },
-    {
-      "name": "unit",
-      "command": "make --no-print-directory unit"
     }
   ]
 }

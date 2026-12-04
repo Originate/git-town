@@ -5,7 +5,5 @@
   "markdown": {
     "textWrap": "never"
   },
-  "plugins": [
-    "npm:@dprint/markdown@0.29.0"
-  ]
+  "plugins": ["npm:@dprint/markdown@0.29.0"]
 }

@@ -1,8 +1,7 @@
 RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.1.0
+TRIDENT_VERSION = 0.2.0
 
 # internal data and state
-.DEFAULT_GOAL := help
 RELEASE_VERSION := "24.2.0"
 GO_TEST_ARGS = LANG=C GOGC=off
 
@@ -83,7 +82,7 @@ doc: install node_modules ${RTA}  # tests the documentation
 	@$(TEXTRUNNER) --offline
 
 fix: ${TRIDENT}  # runs all linters and auto-fixes
-	$(TRIDENT) fix --show=names --scope=all
+	$(TRIDENT) fix
 
 fix-optioncompare-in-tests:
 	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
@@ -293,3 +292,5 @@ node_modules: package-lock.json ${RTA}
 	$(NPM) ci
 	@touch package-lock.json  # update timestamp so that Make doesn't re-install it on every command
 	@touch node_modules  # update timestamp so that Make doesn't re-install it on every command
+
+.DEFAULT_GOAL := help
