@@ -35,6 +35,7 @@ linters:
     - staticcheck # we run this separately
     - usetesting # false positives
     - varnamelen # not really useful
+    - whitespace # we guarantee correct formatting using Trident
     - wrapcheck # too many false positives for return values defined in internal packages
     - wsl # this linter creates too many false positives, our policy is to not have any empty lines in code blocks
     - wsl_v5 # this linter creates too many false positives, our policy is to not have any empty lines in code blocks
