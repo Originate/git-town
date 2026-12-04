@@ -123,7 +123,7 @@
         "before": [
           {
             "name": "format changelog",
-            "command": "dprint fmt --config dprint-changelog.json"
+            "command": "tools/rta rumdl fmt --config rumdl-changelog.toml"
           }
         ]
       }
