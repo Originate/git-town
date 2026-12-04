@@ -115,7 +115,7 @@
         "before": [
           {
             "name": "format changelog",
-            "command": "tools/rta rumdl fmt --config rumdl-changelog.toml"
+            "command": "tools/rta rumdl fmt --config rumdl_changelog.toml"
           }
         ]
       }
