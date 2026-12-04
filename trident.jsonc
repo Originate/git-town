@@ -32,10 +32,6 @@
           {
             "name": "generate opcodes",
             "command": "tools/generate_opcodes_all.sh"
-          },
-          {
-            "name": "shfmt",
-            "command": "tools/generate_opcodes_all.sh"
           }
         ]
       },

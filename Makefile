@@ -177,6 +177,7 @@ stats-release:  # displays statistics about the changes since the last release
 .PHONY: test
 test: install node_modules ${RTA}  # runs all the tests
 	@$(TRIDENT) pitstop --test=doc
+	@make --no-print-directory cuke
 
 .PHONY: test
 test-all: install node_modules ${RTA}  # runs all the tests
