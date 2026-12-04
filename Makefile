@@ -1,5 +1,5 @@
 RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.0
+TRIDENT_VERSION = 0.2.1
 
 # internal data and state
 RELEASE_VERSION := "24.2.0"
