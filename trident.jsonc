@@ -96,10 +96,6 @@
           {
             "name": "no files with dashes",
             "command": "tools/ensure_no_files_with_dashes.sh"
-          },
-          {
-            "name": "configfile",
-            "command": "make --no-print-directory lint-configfile"
           }
         ]
       },

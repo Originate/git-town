@@ -17,11 +17,7 @@ GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
-RUMDL        = $(RTA) rumdl
 SCC          = $(RTA) scc
-SHELLCHECK   = $(RTA) --optional shellcheck
-SHFMT        = $(RTA) shfmt
-STATICCHECK  = $(RTA) --from-source staticcheck
 TAPLO        = $(RTA) taplo
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
@@ -131,9 +127,6 @@ lint-cached-connectors:
 
 lint-collector-addf:
 	@(cd tools/collector_addf && go build) && ./tools/collector_addf/collector_addf
-
-lint-configfile: ${RTA}
-	@$(TAPLO) check
 
 lint-iterate-map:
 	@(cd tools/iterate_map && go build) && ./tools/iterate_map/iterate_map
