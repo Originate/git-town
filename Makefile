@@ -175,6 +175,9 @@ lint-tests-sorted:
 lint-use-equal:
 	@(cd tools/use_equal && go build) && ./tools/use_equal/use_equal
 
+ps: ${TRIDENT}  # runs the pitstop command
+	@$(TRIDENT) pitstop
+
 setup-githooks: ${RTA}  ## installs a Git pre-commit hook that auto-formats code
 	@$(LEFTHOOK) install
 
@@ -191,7 +194,7 @@ stats-release:  # displays statistics about the changes since the last release
 
 .PHONY: test
 test: install node_modules ${RTA}  # runs all the tests
-	@$(TRIDENT) pitstop --show=names --test=doc+unit
+	@$(TRIDENT) pitstop --test=doc+unit
 
 .PHONY: test
 test-all: install node_modules ${RTA}  # runs all the tests
