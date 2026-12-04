@@ -69,7 +69,7 @@ dependencies: ${RTA}  # prints the dependencies between the internal Go packages
 doc: install node_modules ${RTA}  # tests the documentation
 	@$(TEXTRUNNER) --offline
 
-fix: ${TRIDENT}  # runs all linters and auto-fixes
+fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
 	$(TRIDENT) fix
 
 full: ${TRIDENT} ${RTA}
