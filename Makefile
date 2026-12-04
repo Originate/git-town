@@ -178,7 +178,7 @@ stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
 .PHONY: test
-test: install node_modules ${RTA}  # runs all the tests
+test: install node_modules ${TRIDENT} ${RTA}  # runs all the tests
 	@$(TRIDENT) pitstop --test=doc
 	@make --no-print-directory cuke
 
