@@ -57,7 +57,6 @@ Feature: auto-resolve a phantom conflict when parent and child already contain a
 
   Scenario: undo
     When I run "git-town undo"
-    And inspect the commits
     Then Git Town runs the commands
       | BRANCH   | COMMAND                                                 |
       | branch-2 | git merge --abort                                       |
