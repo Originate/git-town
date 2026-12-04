@@ -7,20 +7,13 @@ GO_TEST_ARGS = LANG=C GOGC=off
 
 RTA          = tools/rta@$(RTA_VERSION)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)
-ACTIONLINT   = $(RTA) actionlint
-ALPHASORT    = $(RTA) alphasort
 CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
-CUCUMBERSORT = $(RTA) cucumber-sort
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
 EXHAUSTRUCT  = $(RTA) exhaustruct
-GHERKINLINT  = $(RTA) node node_modules/.bin/gherkin-lint
-GHOKIN       = $(RTA) ghokin
-GOFUMPT      = $(RTA) gofumpt
 GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
-KEEPSORTED   = $(RTA) keep-sorted
 LEFTHOOK     = $(RTA) lefthook
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
@@ -89,9 +82,6 @@ fix-optioncompare-in-tests:
 
 generate-json-schema:  # exports the JSON-Schema for the configuration file
 	(cd tools/generate_json_schema && go build) && ./tools/generate_json_schema/generate_json_schema > docs/git-town.schema.json
-
-ghokin: ${RTA}  # formats the Cucumber tests
-	@$(GHOKIN) fmt replace features/
 
 help:  # prints all available targets
 	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -178,8 +168,8 @@ lint-use-equal:
 ps: ${TRIDENT}  # runs the pitstop command
 	@$(TRIDENT) pitstop --test=doc
 
-setup-githooks: ${RTA}  ## installs a Git pre-commit hook that auto-formats code
-	@$(LEFTHOOK) install
+setup-githooks: ${TRIDENT}  ## installs a Git pre-commit hook that auto-formats code
+	@$(TRIDENT) init:githook
 
 stats: ${RTA}  # shows code statistics
 	@find . -type f \
