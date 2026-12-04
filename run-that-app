@@ -9,7 +9,6 @@ cucumber-sort 0.2.0
 deadcode 0.52.0
 delete-empty-folders 0.0.2
 depth 1.2.1
-dprint 0.65.0
 exhaustruct 5.2.0
 gherkin-lint 4.2.4
 ghokin 3.10.0
@@ -25,7 +24,7 @@ mdbook-linkcheck 0.7.7
 node 26.13.1
 npm 26.13.1
 npx 26.13.1
-ripgrep 15.2.0
+ripgrep 16.0.0
 rumdl 0.3.4
 scc 4.1.0
 shellcheck system@* 0.11.0
