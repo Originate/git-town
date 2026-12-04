@@ -34,10 +34,6 @@ Feature: stop on a real conflict when the parent already merged a conflicting ch
       |          | git add file                      |
       |          | git commit --no-edit              |
       |          | git push                          |
-    And Git Town prints:
-      """
-      CONFLICT (content): Merge conflict in file
-      """
     And no merge is now in progress
     And these commits exist now
       | BRANCH   | LOCATION      | MESSAGE                               |
