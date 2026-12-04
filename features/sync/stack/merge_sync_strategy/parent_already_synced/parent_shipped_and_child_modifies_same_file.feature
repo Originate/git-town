@@ -3,25 +3,25 @@ Feature: auto-resolve a phantom conflict when parent and child already contain a
   Background:
     Given a Git repo with origin
     And the commits
-      | BRANCH | LOCATION      | MESSAGE     | FILE NAME | FILE CONTENT                           |
-      | main   | local, origin | main commit | file      | line 1\nline 2\nline 3\nline 4\nline 5 |
+      | BRANCH | LOCATION      | MESSAGE     | FILE NAME | FILE CONTENT           |
+      | main   | local, origin | main commit | file      | line 1\nline 2\nline 3 |
     And the branches
       | NAME     | TYPE    | PARENT | LOCATIONS     |
       | branch-1 | feature | main   | local, origin |
     And the commits
-      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                                               |
-      | branch-1 | local, origin | branch-1 commit | file      | line 1 changed by branch-1\nline 2\nline 3\nline 4\nline 5 |
+      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                               |
+      | branch-1 | local, origin | branch-1 commit | file      | line 1 changed by branch-1\nline 2\nline 3 |
     And the branches
       | NAME     | TYPE    | PARENT   | LOCATIONS     |
       | branch-2 | feature | branch-1 | local, origin |
     And the commits
-      | BRANCH | LOCATION      | MESSAGE     | FILE NAME | FILE CONTENT                                           |
-      | main   | local, origin | main update | file      | line 1\nline 2\nline 3\nline 4\nline 5 changed by main |
+      | BRANCH | LOCATION      | MESSAGE     | FILE NAME | FILE CONTENT                           |
+      | main   | local, origin | main update | file      | line 1\nline 2\nline 3 changed by main |
     And Git setting "git-town.sync-feature-strategy" is "merge"
     And I ran "git-town sync" on branch "branch-2"
     And the commits
-      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                                                                                   |
-      | branch-2 | local, origin | branch-2 commit | file      | line 1 changed by branch-1\nline 2 changed by branch-2\nline 3\nline 4\nline 5 changed by main |
+      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                                                                   |
+      | branch-2 | local, origin | branch-2 commit | file      | line 1 changed by branch-1\nline 2 changed by branch-2\nline 3 changed by main |
     And origin ships the "branch-1" branch using the "squash-merge" ship-strategy
     And the current branch is "branch-2"
     When I run "git-town sync"
@@ -44,9 +44,7 @@ Feature: auto-resolve a phantom conflict when parent and child already contain a
       """
       line 1 changed by branch-1
       line 2 changed by branch-2
-      line 3
-      line 4
-      line 5 changed by main
+      line 3 changed by main
       """
     And these commits exist now
       | BRANCH   | LOCATION      | MESSAGE                           |
