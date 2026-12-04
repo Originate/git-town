@@ -227,8 +227,6 @@ update: ${RTA}  # updates all dependencies
 	$(NPX) -y npm-check-updates -u
 	$(NPM) install
 	$(RTA) --update
-	$(DPRINT) config update
-	$(DPRINT) config update --config dprint-changelog.json
 
 # --- HELPER TARGETS --------------------------------------------------------------------------------------------------------------------------------
 
