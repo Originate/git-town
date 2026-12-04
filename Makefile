@@ -14,7 +14,6 @@ DEPTH        = $(RTA) depth
 EXHAUSTRUCT  = $(RTA) exhaustruct
 GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
-LEFTHOOK     = $(RTA) lefthook
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
