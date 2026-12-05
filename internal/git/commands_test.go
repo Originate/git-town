@@ -1568,7 +1568,7 @@ func TestBackendCommands(t *testing.T) {
 				{
 					Root: Some(git.Blob{
 						FilePath:   "file",
-						Permission: "100755",
+						Permission: "100644",
 						SHA:        "111111",
 					}),
 					Parent: Some(git.Blob{
@@ -1633,12 +1633,12 @@ func TestBackendCommands(t *testing.T) {
 					}),
 					Parent: Some(git.Blob{
 						FilePath:   "file",
-						Permission: "100644",
+						Permission: "100755",
 						SHA:        "222222",
 					}),
 					ParentBase: Some(git.Blob{
 						FilePath:   "file",
-						Permission: "100644",
+						Permission: "100755",
 						SHA:        "222222",
 					}),
 					Current: Some(git.Blob{
@@ -1659,7 +1659,7 @@ func TestBackendCommands(t *testing.T) {
 					Root: Some(git.Blob{
 						FilePath:   "file-1",
 						Permission: "100755",
-						SHA:        "222222",
+						SHA:        "111111",
 					}),
 					Parent: Some(git.Blob{
 						FilePath:   "file-2",
@@ -1680,6 +1680,208 @@ func TestBackendCommands(t *testing.T) {
 			}
 			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
 			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("current branch modified the file", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "222222",
+					}),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{
+				{
+					FilePath:   "file",
+					Resolution: gitdomain.ConflictResolutionOurs,
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("branch has no parent", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, None[gitdomain.LocalBranchName](), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("parent is the root branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("main"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("no merge conflicts", func(t *testing.T) {
+			t.Parallel()
+			have := git.DetectPhantomMergeConflicts([]git.MergeConflict{}, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file doesn't exist on the parent", func(t *testing.T) {
+			t.Parallel()
+			currentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       None[git.Blob](),
+					Parent:     None[git.Blob](),
+					ParentBase: None[git.Blob](),
+					Current:    Some(currentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file is deleted on the current branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    None[git.Blob](),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file doesn't exist on the root branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       None[git.Blob](),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("no information about the merge base of current branch and parent", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: None[git.Blob](),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("multiple merge conflicts", func(t *testing.T) {
+			t.Parallel()
+			phantomFile1 := git.Blob{
+				FilePath:   "phantom-1",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			phantomFile2 := git.Blob{
+				FilePath:   "phantom-2",
+				Permission: "100644",
+				SHA:        "222222",
+			}
+			realFile := git.Blob{
+				FilePath:   "real",
+				Permission: "100755",
+				SHA:        "333333",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(phantomFile1),
+					Parent:     Some(phantomFile1),
+					ParentBase: Some(phantomFile1),
+					Current:    Some(phantomFile1),
+				},
+				{
+					Root: Some(git.Blob{
+						FilePath:   "real",
+						Permission: "100755",
+						SHA:        "444444",
+					}),
+					Parent:     Some(realFile),
+					ParentBase: Some(realFile),
+					Current:    Some(realFile),
+				},
+				{
+					Root:       Some(phantomFile2),
+					Parent:     Some(phantomFile2),
+					ParentBase: Some(phantomFile2),
+					Current:    Some(phantomFile2),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{
+				{
+					FilePath:   "phantom-1",
+					Resolution: gitdomain.ConflictResolutionOurs,
+				},
+				{
+					FilePath:   "phantom-2",
+					Resolution: gitdomain.ConflictResolutionOurs,
+				},
+			}
 			must.Eq(t, want, have)
 		})
 	})
