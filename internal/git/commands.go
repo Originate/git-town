@@ -327,6 +327,9 @@ func (self *Commands) Commit(runner subshelldomain.Runner, useMessage configdoma
 		message = useMessage.GetCustomMessageOrPanic()
 		if useMessage.IsCleanupVerbatim() {
 			args = append(args, "--file=-", "--cleanup=verbatim")
+			if message.String() == "" {
+				args = append(args, "--allow-empty-message")
+			}
 			useStdin = true
 		} else {
 			args = append(args, "-m", message.String())
@@ -378,6 +381,14 @@ func (self *Commands) CommitMessageVerbatim(querier subshelldomain.Querier, sha 
 	return gitdomain.CommitMessage(message), nil
 }
 
+func (self *Commands) CommitSHAsInFeatureBranch(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName) (gitdomain.SHAs, error) {
+	return self.commitSHAsInFeatureBranch(querier, branch, parent, false)
+}
+
+func (self *Commands) CommitSHAsInFeatureBranchWithoutMerges(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName) (gitdomain.SHAs, error) {
+	return self.commitSHAsInFeatureBranch(querier, branch, parent, true)
+}
+
 func (self *Commands) CommitStart(runner subshelldomain.Runner) error {
 	return runner.Run("git", "commit")
 }
@@ -390,24 +401,7 @@ func (self *Commands) CommitsInBranch(querier subshelldomain.Querier, branch git
 }
 
 func (self *Commands) CommitsInFeatureBranch(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName) (gitdomain.Commits, error) {
-	output, err := querier.QueryTrim("git", "log", "--format=%H %s", fmt.Sprintf("%s..%s", parent.String(), branch.String()))
-	if err != nil {
-		return gitdomain.Commits{}, err
-	}
-	lines := stringslice.NonEmptyLines(output.String())
-	result := make(gitdomain.Commits, 0, len(lines))
-	for _, line := range lines {
-		sha, message, ok := strings.Cut(line, " ")
-		if !ok {
-			continue
-		}
-		result = append(result, gitdomain.Commit{
-			Message: gitdomain.CommitMessage(stringss.Trim(message)),
-			SHA:     gitdomain.NewSHAOrPanic(stringss.Trim(sha)),
-		})
-	}
-	slices.Reverse(result)
-	return result, nil
+	return self.commitsInFeatureBranch(querier, branch, parent)
 }
 
 func (self *Commands) CommitsInPerennialBranch(querier subshelldomain.Querier) (gitdomain.Commits, error) {
@@ -1007,6 +1001,46 @@ func (self *Commands) UndoLastCommit(runner subshelldomain.Runner) error {
 
 func (self *Commands) UnstageAll(runner subshelldomain.Runner) error {
 	return runner.Run("git", "restore", "--staged", ".")
+}
+
+func (self *Commands) commitSHAsInFeatureBranch(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName, skipMerges bool) (gitdomain.SHAs, error) {
+	args := []string{"rev-list", "--reverse", "--topo-order"}
+	if skipMerges {
+		args = append(args, "--no-merges")
+	}
+	args = append(args, fmt.Sprintf("%s..%s", parent.String(), branch.String()))
+	output, err := querier.QueryTrim("git", args...)
+	if err != nil {
+		return gitdomain.SHAs{}, err
+	}
+	lines := stringslice.NonEmptyLines(output.String())
+	result := make(gitdomain.SHAs, 0, len(lines))
+	for _, line := range lines {
+		result = append(result, gitdomain.NewSHAOrPanic(stringss.Trim(line)))
+	}
+	return result, nil
+}
+
+func (self *Commands) commitsInFeatureBranch(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName) (gitdomain.Commits, error) {
+	args := []string{"log", "--format=%H %s", fmt.Sprintf("%s..%s", parent.String(), branch.String())}
+	output, err := querier.QueryTrim("git", args...)
+	if err != nil {
+		return gitdomain.Commits{}, err
+	}
+	lines := stringslice.NonEmptyLines(output.String())
+	result := make(gitdomain.Commits, 0, len(lines))
+	for _, line := range lines {
+		sha, message, ok := strings.Cut(line, " ")
+		if !ok {
+			continue
+		}
+		result = append(result, gitdomain.Commit{
+			Message: gitdomain.CommitMessage(stringss.Trim(message)),
+			SHA:     gitdomain.NewSHAOrPanic(stringss.Trim(sha)),
+		})
+	}
+	slices.Reverse(result)
+	return result, nil
 }
 
 // provides the path of the `.git` directory of the current repository.

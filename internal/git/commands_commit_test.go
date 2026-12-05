@@ -59,6 +59,18 @@ func TestCommitMessageVerbatimRejectsInvalidUTF8(t *testing.T) {
 	must.ErrorContains(t, err, sha.String())
 }
 
+func TestCommitVerbatimAllowsEmptyMessage(t *testing.T) {
+	t.Parallel()
+	runtime := testruntime.Create(t)
+	runtime.CreateFile("file", "content")
+	runtime.MustRun("git", "add", "file")
+	err := runtime.Git.Commit(runtime.TestRunner, configdomain.UseCustomMessageVerbatim(""), None[gitdomain.Author](), configdomain.CommitHookDisabled)
+	must.NoError(t, err)
+	sha := gitdomain.NewSHAOrPanic(runtime.MustQueryTrim("git", "rev-parse", "HEAD"))
+	have := asserts.NoError1(runtime.Git.CommitMessageVerbatim(runtime.TestRunner, sha))
+	must.EqOp(t, "", have.String())
+}
+
 func TestCommitVerbatimLargeMessageWithoutFinalNewline(t *testing.T) {
 	t.Parallel()
 	runtime := testruntime.Create(t)

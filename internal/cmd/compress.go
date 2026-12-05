@@ -30,6 +30,36 @@ import (
 const (
 	compressCommand = "compress"
 	compressDesc    = "Squash all commits on the current branch down to a single commit"
+	compressHelp    = `
+Compress is a more convenient way of running "git rebase --interactive"
+and choosing to fixup all commits.
+Branches must be in sync to compress them, run "git sync" as needed.
+
+Provide the --stack switch to compress all branches in the stack.
+
+The compressed commit uses the commit message of the first commit in the branch.
+You can provide a custom commit message with the -m switch
+or combine the non-merge commit messages with --strategy=squash.
+When the range contains only merge commits, the squash strategy
+combines the merge commit messages instead.
+
+Assuming you have a feature branch with these commits:
+
+$ git log --format='%s'
+commit 1
+commit 2
+commit 3
+
+Let's compress these three commits into a single commit:
+
+$ git town compress
+
+Now your branch has a single commit with the name of the first commit but
+containing the changes of all three commits that existed on the branch before:
+
+$ git log --format='%s'
+commit 1
+`
 )
 
 func compressBranchProgram(args compressBranchProgramArgs) {
@@ -57,27 +87,24 @@ func compressBranchProgram(args compressBranchProgramArgs) {
 func compressCmd() *cobra.Command {
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
-	addKeepCommitMessagesFlag, readKeepCommitMessagesFlag := flags.KeepCommitMessages()
+	addCompressStrategyFlag, readCompressStrategyFlag := flags.CompressStrategy()
 	addMessageFlag, readMessageFlag := flags.CommitMessage("customize the commit message")
 	addNoVerifyFlag, readNoVerifyFlag := flags.NoVerify()
 	addStackFlag, readStackFlag := flags.Stack("Compress the entire stack")
 	addVerboseFlag, readVerboseFlag := flags.Verbose()
 	cmd := cobra.Command{
 		Args: cobra.NoArgs,
-		Long: cmdhelpers.Long(compressDesc, messages.CompressHelp),
+		Long: cmdhelpers.Long(compressDesc, compressHelp),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			commitHook, errCommitHook := readNoVerifyFlag(cmd)
 			dryRun, errDryRun := readDryRunFlag(cmd)
 			interactive, errInteractive := readInteractiveFlag(cmd)
-			keepCommitMessages, errKeepCommitMessages := readKeepCommitMessagesFlag(cmd)
+			compressStrategy, errCompressStrategy := readCompressStrategyFlag(cmd)
 			message, errMessage := readMessageFlag(cmd)
 			stack, errStack := readStackFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errCommitHook, errDryRun, errInteractive, errKeepCommitMessages, errMessage, errStack, errVerbose); err != nil {
+			if err := cmp.Or(errCommitHook, errCompressStrategy, errDryRun, errInteractive, errMessage, errStack, errVerbose); err != nil {
 				return err
-			}
-			if message.IsSome() && keepCommitMessages.Enabled() {
-				return errors.New(messages.CompressMessageConflict)
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
@@ -94,14 +121,14 @@ func compressCmd() *cobra.Command {
 				Stash:             None[configdomain.Stash](),
 				Verbose:           verbose,
 			})
-			return executeCompress(cliConfig, message, keepCommitMessages, commitHook, stack)
+			return executeCompress(cliConfig, message, compressStrategy, commitHook, stack)
 		},
 		Short: compressDesc,
 		Use:   compressCommand,
 	}
 	addDryRunFlag(&cmd)
 	addInteractiveFlag(&cmd)
-	addKeepCommitMessagesFlag(&cmd)
+	addCompressStrategyFlag(&cmd)
 	addMessageFlag(&cmd)
 	addNoVerifyFlag(&cmd)
 	addStackFlag(&cmd)
@@ -154,7 +181,7 @@ func compressProgram(data compressData, commitHook configdomain.CommitHook) prog
 	return optimizer.Optimize(prog.Immutable())
 }
 
-func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain.CommitMessage], keepCommitMessages configdomain.KeepCommitMessages, compressEntireStack configdomain.FullStack) (compressData, configdomain.ProgramFlow, error) {
+func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain.CommitMessage], compressStrategyOverride Option[configdomain.CompressStrategy], compressEntireStack configdomain.FullStack) (compressData, configdomain.ProgramFlow, error) {
 	previousBranch := repo.Git.PreviouslyCheckedOutBranch(repo.Backend)
 	inputs := dialogcomponents.LoadInputs(os.Environ())
 	var emptyResult compressData
@@ -163,6 +190,11 @@ func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
 	config := repo.UnvalidatedConfig.NormalConfig
+	compressStrategy := compressStrategyOverride.GetOr(config.CompressStrategy)
+	if strategyOverride, hasStrategyOverride := compressStrategyOverride.Get(); hasStrategyOverride && strategyOverride == configdomain.CompressStrategySquash && message.IsSome() {
+		return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.CompressMessageConflict)
+	}
+	useSquashStrategy := compressStrategy == configdomain.CompressStrategySquash && message.IsNone()
 	connector, detectedForgeType, err := repo.NewConnector(config.DevURL(repo.Backend))
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
@@ -249,19 +281,41 @@ func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain
 			return emptyResult, configdomain.ProgramFlowExit, err
 		}
 		parent := validatedConfig.NormalConfig.Lineage.Parent(branchNameToCompress)
-		commits, err := repo.Git.CommitsInBranch(repo.Backend, branchNameToCompress, parent)
-		if err != nil {
-			return emptyResult, configdomain.ProgramFlowExit, err
+		parentBranch, hasParent := parent.Get()
+		if !hasParent {
+			return emptyResult, configdomain.ProgramFlowExit, fmt.Errorf(messages.CompressBranchNoParent, branchNameToCompress)
 		}
-		commitCount := len(commits)
+		var commits gitdomain.Commits
+		var commitSHAs gitdomain.SHAs
+		var commitCount int
+		if useSquashStrategy {
+			commitSHAs, err = repo.Git.CommitSHAsInFeatureBranch(repo.Backend, branchNameToCompress, parentBranch.BranchName())
+			if err != nil {
+				return emptyResult, configdomain.ProgramFlowExit, err
+			}
+			commitCount = len(commitSHAs)
+		} else {
+			commits, err = repo.Git.CommitsInBranch(repo.Backend, branchNameToCompress, parent)
+			if err != nil {
+				return emptyResult, configdomain.ProgramFlowExit, err
+			}
+			commitCount = len(commits)
+		}
 		if commitCount == 0 {
 			continue
 		}
 		var newCommitMessage gitdomain.CommitMessage
-		if keepCommitMessages.Enabled() {
-			commitMessages := make(gitdomain.CommitMessages, len(commits))
-			for c, commit := range commits {
-				commitMessages[c], err = repo.Git.CommitMessageVerbatim(repo.Backend, commit.SHA)
+		if useSquashStrategy {
+			commitSHAsToUse, err := repo.Git.CommitSHAsInFeatureBranchWithoutMerges(repo.Backend, branchNameToCompress, parentBranch.BranchName())
+			if err != nil {
+				return emptyResult, configdomain.ProgramFlowExit, err
+			}
+			if len(commitSHAsToUse) == 0 {
+				commitSHAsToUse = commitSHAs
+			}
+			commitMessages := make(gitdomain.CommitMessages, len(commitSHAsToUse))
+			for c, sha := range commitSHAsToUse {
+				commitMessages[c], err = repo.Git.CommitMessageVerbatim(repo.Backend, sha)
 				if err != nil {
 					return emptyResult, configdomain.ProgramFlowExit, err
 				}
@@ -275,13 +329,9 @@ func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain
 				return emptyResult, configdomain.ProgramFlowExit, err
 			}
 		}
-		parentBranch, hasParent := parent.Get()
-		if !hasParent {
-			return emptyResult, configdomain.ProgramFlowExit, fmt.Errorf(messages.CompressBranchNoParent, branchNameToCompress)
-		}
 		branchesToCompress = append(branchesToCompress, compressBranchData{
 			branchType:       branchType,
-			cleanupVerbatim:  keepCommitMessages.Enabled(),
+			cleanupVerbatim:  useSquashStrategy,
 			commitCount:      commitCount,
 			name:             branchNameToCompress,
 			newCommitMessage: newCommitMessage,
@@ -313,7 +363,7 @@ type compressBranchProgramArgs struct {
 	prog          Mutable[program.Program]
 }
 
-func executeCompress(cliConfig configdomain.PartialConfig, message Option[gitdomain.CommitMessage], keepCommitMessages configdomain.KeepCommitMessages, commitHook configdomain.CommitHook, compressEntireStack configdomain.FullStack) error {
+func executeCompress(cliConfig configdomain.PartialConfig, message Option[gitdomain.CommitMessage], compressStrategyOverride Option[configdomain.CompressStrategy], commitHook configdomain.CommitHook, compressEntireStack configdomain.FullStack) error {
 Start:
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        cliConfig,
@@ -326,7 +376,7 @@ Start:
 	if err != nil {
 		return err
 	}
-	data, flow, err := determineCompressData(repo, message, keepCommitMessages, compressEntireStack)
+	data, flow, err := determineCompressData(repo, message, compressStrategyOverride, compressEntireStack)
 	if err != nil {
 		return err
 	}

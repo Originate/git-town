@@ -13,7 +13,7 @@ Feature: compress preserves the commit messages of all squashed commits
       |         |               | commit 3                                     | file_3    | content 3    |
     And Git setting "commit.cleanup" is "strip"
     And the current branch is "feature"
-    When I run "git-town compress --keep-commit-messages"
+    When I run "git-town compress --strategy=squash"
 
   Scenario: result
     Then Git Town runs the commands

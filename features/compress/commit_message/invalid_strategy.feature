@@ -1,4 +1,4 @@
-Feature: compress rejects conflicting commit message options
+Feature: reject an unknown compress strategy
 
   Background:
     Given a Git repo with origin
@@ -10,13 +10,13 @@ Feature: compress rejects conflicting commit message options
       | feature | local, origin | commit 1 | file_1    | content 1    |
       |         |               | commit 2 | file_2    | content 2    |
     And the current branch is "feature"
-    When I run "git-town compress -m compressed --keep-commit-messages"
+    When I run "git-town compress --strategy=zonk"
 
-  Scenario: using --message and --keep-commit-messages together
+  Scenario: result
     Then Git Town runs no commands
     And Git Town prints the error:
       """
-      the --message and --keep-commit-messages flags cannot be used together
+      unknown compress strategy in --strategy CLI flag: "zonk"
       """
     And the initial branches and lineage exist now
     And the initial commits exist now
