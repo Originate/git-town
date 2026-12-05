@@ -5,13 +5,14 @@ import (
 	"os"
 	"strings"
 
+	"github.com/git-town/git-town/v24/internal/cli/completions"
 	"github.com/git-town/git-town/v24/internal/cmd/cmdhelpers"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/spf13/cobra"
 )
 
 const (
-	completionsDesc = "Generate auto-completion for bash, zsh, fish, or PowerShell"
+	completionsDesc = "Generate auto-completion for bash, zsh, fish, PowerShell, or Nushell"
 	completionsHelp = `
 When set up, "git town <TAB>" will auto-complete Git Town subcommands.
 
@@ -41,6 +42,17 @@ To load autocompletions for Powershell, run this command:
 	git town completions powershell | Out-String | Invoke-Expression
 
 To load completions for each session, add the above line to your PowerShell profile.
+
+
+To load autocompletions for Nushell, save them into a file:
+
+	git town completions nushell | save --force ($nu.default-config-dir | path join "git-town-completions.nu")
+
+Then add this line to your config.nu file:
+
+	use ($nu.default-config-dir | path join "git-town-completions.nu") *
+
+Regenerate the file after updating Git Town.
 `
 )
 
@@ -51,13 +63,14 @@ func completionTypes() []CompletionType {
 		CompletionTypeZsh,
 		CompletionTypeFish,
 		CompletionTypePowershell,
+		CompletionTypeNushell,
 	}
 }
 
 func completionsCmd(rootCmd *cobra.Command) *cobra.Command {
 	completionsNoDescFlag := false
 	completionsCmd := cobra.Command{
-		Use:                   "completions [bash|zsh|fish|powershell]",
+		Use:                   "completions [" + completionTypeNames() + "]",
 		GroupID:               cmdhelpers.GroupIDConfig,
 		Args:                  cobra.ExactArgs(1),
 		DisableFlagsInUseLine: true,
@@ -92,7 +105,17 @@ const (
 	CompletionTypeZsh        = CompletionType("zsh")
 	CompletionTypeFish       = CompletionType("fish")
 	CompletionTypePowershell = CompletionType("powershell")
+	CompletionTypeNushell    = CompletionType("nushell")
 )
+
+// completionTypeNames provides the names of all CompletionType values, separated by "|".
+func completionTypeNames() string {
+	names := make([]string, len(completionTypes()))
+	for typeIndex, completionType := range completionTypes() {
+		names[typeIndex] = completionType.String()
+	}
+	return strings.Join(names, "|")
+}
 
 func executeCompletions(args []string, completionsNoDescFlag bool, rootCmd *cobra.Command) error {
 	completionType, err := NewCompletionType(args[0])
@@ -111,6 +134,8 @@ func executeCompletions(args []string, completionsNoDescFlag bool, rootCmd *cobr
 		return rootCmd.GenFishCompletion(os.Stdout, !completionsNoDescFlag)
 	case CompletionTypePowershell:
 		return rootCmd.GenPowerShellCompletion(os.Stdout)
+	case CompletionTypeNushell:
+		return completions.WriteNushell(os.Stdout, rootCmd, !completionsNoDescFlag)
 	}
 	return fmt.Errorf(messages.ArgumentUnknown, args[0])
 }
