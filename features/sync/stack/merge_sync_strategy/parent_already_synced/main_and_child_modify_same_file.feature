@@ -30,31 +30,26 @@ Feature: stop on a real conflict when the parent already merged a conflicting ch
       |          | git checkout branch-1             |
       | branch-1 | git checkout branch-2             |
       | branch-2 | git merge --no-edit --ff branch-1 |
-      |          | git checkout --ours file          |
-      |          | git add file                      |
-      |          | git commit --no-edit              |
-      |          | git push                          |
-    And no merge is now in progress
-    And these commits exist now
-      | BRANCH   | LOCATION      | MESSAGE                               |
-      | main     | local, origin | main commit                           |
-      |          |               | main update                           |
-      | branch-1 | local, origin | branch-1 commit                       |
-      |          |               | Merge branch 'main' into branch-1     |
-      | branch-2 | local, origin | branch-2 commit                       |
-      |          |               | Merge branch 'branch-1' into branch-2 |
+    And Git Town prints the error:
+      """
+      CONFLICT (content): Merge conflict in file
+      """
+    And a merge is now in progress
     And file "file" now has content:
       """
       line 1
+      <<<<<<< HEAD
       line 2 changed by branch-2
+      =======
+      line 2 changed by main
+      >>>>>>> branch-1
       """
 
   Scenario: undo
     When I run "git-town undo"
     Then Git Town runs the commands
-      | BRANCH   | COMMAND                                         |
-      | branch-2 | git reset --hard {{ sha 'branch-2 commit' }}    |
-      |          | git push --force-with-lease --force-if-includes |
+      | BRANCH   | COMMAND           |
+      | branch-2 | git merge --abort |
     And no merge is now in progress
     And the initial branches and lineage exist now
     And the initial commits exist now
