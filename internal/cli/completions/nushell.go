@@ -139,6 +139,12 @@ func nushellCommands(command *cobra.Command) []*cobra.Command {
 	return result
 }
 
+// nushellFlagCompleter provides the name of the Nushell function
+// that auto-completes the value of the given flag of the given command.
+func nushellFlagCompleter(command *cobra.Command, flag *pflag.Flag, rootName string) string {
+	return nushellCommandArgsCompleter(command, rootName) + " flag-" + flag.Name
+}
+
 // nushellFlagType provides the Nushell type of the value of the given flag.
 // An empty result means the flag doesn't take a value, i.e. it is a switch.
 //
@@ -158,12 +164,6 @@ func nushellFlagType(flag *pflag.Flag) string {
 		return "int"
 	}
 	return "string"
-}
-
-// nushellFlagCompleter provides the name of the Nushell function
-// that auto-completes the value of the given flag of the given command.
-func nushellFlagCompleter(command *cobra.Command, flag *pflag.Flag, rootName string) string {
-	return nushellCommandArgsCompleter(command, rootName) + " flag-" + flag.Name
 }
 
 // nushellFlags provides the flags of the given command that the Nushell signature should declare.
