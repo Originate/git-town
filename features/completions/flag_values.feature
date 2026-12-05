@@ -1,4 +1,3 @@
-@smoke
 Feature: auto-complete flag values
 
   Background:
