@@ -156,25 +156,23 @@ export extern "git town config remove" [
 # Create a branch
 export extern "git-town hack" [
   ...args: string@"nu-complete git-town branches"  # <branch>
-  --body-file: path  # the body file
+  --body-file: glob  # the body file
   --depth: int  # the depth
   --help(-h)  # help for hack
   --message(-m): string  # the commit message
   --prototype(-p)  # create a "prototype" branch
   --strategy: string@"nu-complete git-town hack flag-strategy"  # the strategy
-  --up  # commit into an ancestor
 ]
 
 # Create a branch
 export extern "git town hack" [
   ...args: string@"nu-complete git-town branches"  # <branch>
-  --body-file: path  # the body file
+  --body-file: glob  # the body file
   --depth: int  # the depth
   --help(-h)  # help for hack
   --message(-m): string  # the commit message
   --prototype(-p)  # create a "prototype" branch
   --strategy: string@"nu-complete git-town hack flag-strategy"  # the strategy
-  --up  # commit into an ancestor
 ]
 
 # Help about any command
@@ -220,13 +218,12 @@ export extern "git town repo" [
 		have := completions.Nushell(exampleRootCmd(), false)
 		must.StrContains(t, have, `export extern "git town hack" [
   ...args: string@"nu-complete git-town branches"
-  --body-file: path
+  --body-file: glob
   --depth: int
   --help(-h)
   --message(-m): string
   --prototype(-p)
   --strategy: string@"nu-complete git-town hack flag-strategy"
-  --up
 ]
 `)
 		must.StrContains(t, have, "^git-town __completeNoDesc ...$words")

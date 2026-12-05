@@ -142,14 +142,16 @@ func nushellCommands(command *cobra.Command) []*cobra.Command {
 // nushellFlagType provides the Nushell type of the value of the given flag.
 // An empty result means the flag doesn't take a value, i.e. it is a switch.
 //
-// Nushell doesn't support flags with optional values like "--up" and "--up=2".
-// They are defined as switches because the short form is more common.
+// Flags containing file names use the "glob" type.
+// Nushell expands "~" in their unquoted values and auto-completes file names for them.
+// The "path" type would also do that, but some Nushell versions convert relative paths into absolute ones,
+// which breaks the value "-" (read from STDIN).
 func nushellFlagType(flag *pflag.Flag) string {
 	if flag.NoOptDefVal != "" {
 		return ""
 	}
 	if _, isFilename := flag.Annotations[cobra.BashCompFilenameExt]; isFilename {
-		return "path"
+		return "glob"
 	}
 	switch flag.Value.Type() {
 	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64":
@@ -164,11 +166,19 @@ func nushellFlagCompleter(command *cobra.Command, flag *pflag.Flag, rootName str
 	return nushellCommandArgsCompleter(command, rootName) + " flag-" + flag.Name
 }
 
-// nushellFlags provides all flags that the given command accepts.
+// nushellFlags provides the flags of the given command that the Nushell signature should declare.
+//
+// Nushell doesn't support flags with optional values, like "--up" and "--up=2".
+// Declaring them as switches makes Nushell reject "--up=2".
+// Nushell passes undeclared flags through unchanged,
+// so leaving them out keeps all their forms working.
 func nushellFlags(command *cobra.Command) []*pflag.Flag {
 	command.InitDefaultHelpFlag()
 	result := []*pflag.Flag{}
 	collect := func(flag *pflag.Flag) {
+		if nushellHasOptionalValue(flag) {
+			return
+		}
 		result = append(result, flag)
 	}
 	command.NonInheritedFlags().VisitAll(collect)
@@ -190,6 +200,12 @@ func nushellHasCobraFlagCompletion(command *cobra.Command, flag *pflag.Flag) boo
 	}
 	_, hasCompletionFunc := command.GetFlagCompletionFunc(flag.Name)
 	return hasCompletionFunc
+}
+
+// nushellHasOptionalValue indicates whether the given flag takes a value that users can omit,
+// like "--up" and "--up=2".
+func nushellHasOptionalValue(flag *pflag.Flag) bool {
+	return flag.NoOptDefVal != "" && flag.Value.Type() != "bool"
 }
 
 // nushellHasSubcommands indicates whether the given command has subcommands that users can call.
