@@ -56,6 +56,15 @@ Regenerate the file after updating Git Town.
 `
 )
 
+// completionTypeNames provides the names of all CompletionType values, separated by "|".
+func completionTypeNames() string {
+	names := make([]string, len(completionTypes()))
+	for typeIndex, completionType := range completionTypes() {
+		names[typeIndex] = completionType.String()
+	}
+	return strings.Join(names, "|")
+}
+
 // completionTypes provides all CompletionType values.
 func completionTypes() []CompletionType {
 	return []CompletionType{
@@ -65,23 +74,6 @@ func completionTypes() []CompletionType {
 		CompletionTypePowershell,
 		CompletionTypeNushell,
 	}
-}
-
-func completionsCmd(rootCmd *cobra.Command) *cobra.Command {
-	completionsNoDescFlag := false
-	completionsCmd := cobra.Command{
-		Use:                   "completions [" + completionTypeNames() + "]",
-		GroupID:               cmdhelpers.GroupIDConfig,
-		Args:                  cobra.ExactArgs(1),
-		DisableFlagsInUseLine: true,
-		Short:                 completionsDesc,
-		Long:                  cmdhelpers.Long(completionsDesc, completionsHelp),
-		RunE: func(_ *cobra.Command, args []string) error {
-			return executeCompletions(args, completionsNoDescFlag, rootCmd)
-		},
-	}
-	completionsCmd.Flags().BoolVar(&completionsNoDescFlag, "no-descriptions", false, "disable completions description for shells that support it")
-	return &completionsCmd
 }
 
 // CompletionType defines the valid shells for which Git Town can create auto-completions.
@@ -108,13 +100,21 @@ const (
 	CompletionTypeNushell    = CompletionType("nushell")
 )
 
-// completionTypeNames provides the names of all CompletionType values, separated by "|".
-func completionTypeNames() string {
-	names := make([]string, len(completionTypes()))
-	for typeIndex, completionType := range completionTypes() {
-		names[typeIndex] = completionType.String()
+func completionsCmd(rootCmd *cobra.Command) *cobra.Command {
+	completionsNoDescFlag := false
+	completionsCmd := cobra.Command{
+		Use:                   "completions [" + completionTypeNames() + "]",
+		GroupID:               cmdhelpers.GroupIDConfig,
+		Args:                  cobra.ExactArgs(1),
+		DisableFlagsInUseLine: true,
+		Short:                 completionsDesc,
+		Long:                  cmdhelpers.Long(completionsDesc, completionsHelp),
+		RunE: func(_ *cobra.Command, args []string) error {
+			return executeCompletions(args, completionsNoDescFlag, rootCmd)
+		},
 	}
-	return strings.Join(names, "|")
+	completionsCmd.Flags().BoolVar(&completionsNoDescFlag, "no-descriptions", false, "disable completions description for shells that support it")
+	return &completionsCmd
 }
 
 func executeCompletions(args []string, completionsNoDescFlag bool, rootCmd *cobra.Command) error {

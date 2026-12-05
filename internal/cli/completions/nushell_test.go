@@ -15,24 +15,24 @@ func TestNushell(t *testing.T) {
 	// exampleRootCmd provides a small Cobra command tree that covers all supported features.
 	exampleRootCmd := func() *cobra.Command {
 		noop := func(_ *cobra.Command, _ []string) error { return nil }
-		rootCmd := cobra.Command{Use: "git-town", Short: "Branching support", RunE: noop}
+		rootCmd := cobra.Command{RunE: noop, Short: "Branching support", Use: "git-town"}
 		rootCmd.Flags().BoolP("version", "V", false, "display the version")
-		hackCmd := cobra.Command{Use: "hack <branch>", Short: "Create a branch", RunE: noop}
+		hackCmd := cobra.Command{RunE: noop, Short: "Create a branch", Use: "hack <branch>"}
 		hackCmd.Flags().BoolP("prototype", "p", false, "create a \"prototype\" branch")
 		hackCmd.Flags().StringP("message", "m", "", "the commit\nmessage")
 		hackCmd.Flags().Uint("depth", 0, "the depth")
 		hackCmd.Flags().Uint("up", 0, "commit into an ancestor")
 		hackCmd.Flags().Lookup("up").NoOptDefVal = "1"
 		rootCmd.AddCommand(&hackCmd)
-		offlineCmd := cobra.Command{Use: "offline [(yes | no)]", Short: "Set offline mode", RunE: noop}
+		offlineCmd := cobra.Command{RunE: noop, Short: "Set offline mode", Use: "offline [(yes | no)]"}
 		rootCmd.AddCommand(&offlineCmd)
-		repoCmd := cobra.Command{Use: "repo [remote]", RunE: noop}
+		repoCmd := cobra.Command{RunE: noop, Use: "repo [remote]"}
 		rootCmd.AddCommand(&repoCmd)
-		configCmd := cobra.Command{Use: "config", Short: "Display the config", RunE: noop}
-		removeCmd := cobra.Command{Use: "remove", Short: "Remove the config", RunE: noop}
+		configCmd := cobra.Command{RunE: noop, Short: "Display the config", Use: "config"}
+		removeCmd := cobra.Command{RunE: noop, Short: "Remove the config", Use: "remove"}
 		configCmd.AddCommand(&removeCmd)
 		rootCmd.AddCommand(&configCmd)
-		hiddenCmd := cobra.Command{Use: "secret", Hidden: true, RunE: noop}
+		hiddenCmd := cobra.Command{Hidden: true, RunE: noop, Use: "secret"}
 		rootCmd.AddCommand(&hiddenCmd)
 		return &rootCmd
 	}

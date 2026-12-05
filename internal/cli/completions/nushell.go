@@ -11,13 +11,6 @@ import (
 	"github.com/spf13/pflag"
 )
 
-// WriteNushell writes a Nushell module providing auto-completion
-// for the given Cobra command tree to the given writer.
-func WriteNushell(writer io.Writer, rootCmd *cobra.Command, includeDescriptions bool) error {
-	_, err := io.WriteString(writer, Nushell(rootCmd, includeDescriptions))
-	return err
-}
-
 // Nushell provides the source code of a Nushell module
 // that provides auto-completion for the given Cobra command tree.
 //
@@ -41,6 +34,13 @@ func Nushell(rootCmd *cobra.Command, includeDescriptions bool) string {
 		}
 	}
 	return result.String()
+}
+
+// WriteNushell writes a Nushell module providing auto-completion
+// for the given Cobra command tree to the given writer.
+func WriteNushell(writer io.Writer, rootCmd *cobra.Command, includeDescriptions bool) error {
+	_, err := io.WriteString(writer, Nushell(rootCmd, includeDescriptions))
+	return err
 }
 
 // nushellArgsCompleter provides the name of the Nushell function
