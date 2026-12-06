@@ -63,7 +63,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
-	globalConfig, err := config.NewPartialConfigFromSnapshot(globalSnapshot, true, args.IgnoreUnknown, backendRunner)
+	globalConfig, err := config.NewPartialConfigFromSnapshot(globalSnapshot, !args.NoConfigUpdates, args.IgnoreUnknown, backendRunner)
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
@@ -71,7 +71,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
-	localConfig, err := config.NewPartialConfigFromSnapshot(localSnapshot, true, args.IgnoreUnknown, backendRunner)
+	localConfig, err := config.NewPartialConfigFromSnapshot(localSnapshot, !args.NoConfigUpdates, args.IgnoreUnknown, backendRunner)
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
@@ -79,7 +79,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
-	unscopedConfig, err := config.NewPartialConfigFromSnapshot(unscopedSnapshot, true, args.IgnoreUnknown, backendRunner)
+	unscopedConfig, err := config.NewPartialConfigFromSnapshot(unscopedSnapshot, !args.NoConfigUpdates, args.IgnoreUnknown, backendRunner)
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
@@ -179,7 +179,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 type OpenRepoArgs struct {
 	CliConfig        configdomain.PartialConfig
 	IgnoreUnknown    bool // whether to ignore unknown configuration values
-	NoConfigUpdates  bool //exhaustruct:optional - read configuration without migrations or their output
+	NoConfigUpdates  bool //exhaustruct:optional - read configuration without migrations or cleanup
 	PrintBranchNames bool // whether Git Town output should contain branch names
 	PrintCommands    bool // whether Git Town output should list Git commands that Git Town executes
 	ValidateGitRepo  bool // whether to ensure whether the current directory is a Git repository

@@ -2,6 +2,7 @@ package cucumber
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -26,6 +27,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/gohacks/stringss"
+	"github.com/git-town/git-town/v24/internal/state/runstate"
 	"github.com/git-town/git-town/v24/internal/test/commands"
 	"github.com/git-town/git-town/v24/internal/test/datatable"
 	"github.com/git-town/git-town/v24/internal/test/envvars"
@@ -440,11 +442,44 @@ echo "new line" >> file
 		return nil
 	})
 
+	sc.Step(`^Git Town prints JSON:$`, func(ctx context.Context, expected *godog.DocString) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		result := state.runResult.GetOrPanic()
+		if result.ExitCode != 0 {
+			return fmt.Errorf("unexpected exit code %d", result.ExitCode)
+		}
+		if !strings.HasSuffix(result.Stdout, "\n") || strings.HasSuffix(result.Stdout, "\n\n") {
+			return fmt.Errorf("expected one newline-terminated JSON object, got %q", result.Stdout)
+		}
+		if result.Output != strings.TrimSuffix(result.Stdout, "\n") {
+			return fmt.Errorf("unexpected output outside JSON stdout: %q", result.Output)
+		}
+		var have, want any
+		if err := json.Unmarshal([]byte(result.Stdout), &have); err != nil {
+			return fmt.Errorf("output is not exactly one JSON value: %w", err)
+		}
+		if err := json.Unmarshal([]byte(expected.Content), &want); err != nil {
+			return fmt.Errorf("invalid expected JSON: %w", err)
+		}
+		if diff := cmp.Diff(want, have); diff != "" {
+			return fmt.Errorf("unexpected JSON (-want +have): %s", diff)
+		}
+		return nil
+	})
+
 	sc.Step(`^Git Town prints no output$`, func(ctx context.Context) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		output := state.runResult.GetOrPanic().Output
 		if len(output) > 0 {
 			return fmt.Errorf("expected no output but found %q", output)
+		}
+		return nil
+	})
+
+	sc.Step(`^Git Town prints no stdout$`, func(ctx context.Context) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		if stdout := state.runResult.GetOrPanic().Stdout; stdout != "" {
+			return fmt.Errorf("expected empty stdout but found %q", stdout)
 		}
 		return nil
 	})
@@ -1089,6 +1124,12 @@ echo "new line" >> file
 		originRepo.RemoveBranch(branchToShip)
 		originRepo.CheckoutBranch("initial")
 		return nil
+	})
+
+	sc.Step(`^saved Git Town state contains:$`, func(ctx context.Context, content *godog.DocString) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		path := runstate.NewRunstatePath(state.fixture.RepoConfigDir())
+		return os.WriteFile(path.String(), []byte(content.Content), 0o600)
 	})
 
 	sc.Step(`^the branches$`, func(ctx context.Context, table *godog.Table) error {

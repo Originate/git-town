@@ -32,16 +32,20 @@ Print one machine-readable JSON object describing the saved Git Town command:
 ```
 
 Schema version 1 uses `state` values `none`, `finished`, and `unfinished`.
-`command` is null when no command is saved. `end_branch` is null unless the
-command is unfinished. `recovery_commands` contains advisory command names,
-not authorization or a guarantee that they can run immediately. Unresolved
-conflicts still prevent `continue`. A finished command lists `undo`.
+`command` is null when no command is saved.
+`end_branch` is null unless the command is unfinished.
+`recovery_commands` contains advisory command names,
+not authorization or a guarantee that they can run immediately.
+Unresolved conflicts still prevent `continue`.
+A finished command lists `undo`.
 
 Repository, configuration, and malformed saved-state errors remain failures,
-not successful empty-state objects. This flag cannot be combined with
-`--pending` or `--verbose`. Verbose configuration is suppressed to keep stdout
-machine-readable, and obsolete Git configuration is not migrated during JSON
-inspection. Default status output and `status show` remain unchanged.
+not successful empty-state objects.
+This flag cannot be combined with `--pending` or `--verbose`.
+Verbose configuration is suppressed to keep stdout machine-readable,
+and obsolete Git configuration is not migrated during JSON inspection.
+Invalid or empty Git configuration entries fail on stderr without being removed.
+Default status output and `status show` remain unchanged.
 
 #### `-p`<br>`--pending`
 

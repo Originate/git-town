@@ -12,11 +12,11 @@ import (
 
 //nolint:tagliatelle // The versioned CLI schema uses snake_case.
 type jsonStatus struct {
-	SchemaVersion    int                               `json:"schema_version"`
-	State            string                            `json:"state"`
 	Command          Option[string]                    `json:"command"`
 	EndBranch        Option[gitdomain.LocalBranchName] `json:"end_branch"`
 	RecoveryCommands []string                          `json:"recovery_commands"`
+	SchemaVersion    int                               `json:"schema_version"`
+	State            string                            `json:"state"`
 }
 
 func displayJSONStatus(data displayStatusData) error {

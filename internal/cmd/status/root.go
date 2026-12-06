@@ -124,7 +124,7 @@ func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pendi
 func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pending, jsonOutput configdomain.JSON) error {
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        cliConfig,
-		IgnoreUnknown:    true,
+		IgnoreUnknown:    !bool(jsonOutput),
 		NoConfigUpdates:  bool(jsonOutput),
 		PrintBranchNames: !bool(jsonOutput),
 		PrintCommands:    !bool(jsonOutput),

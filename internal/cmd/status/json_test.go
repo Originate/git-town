@@ -68,7 +68,7 @@ func TestJSONStatus(t *testing.T) {
 			must.NoError(t, err)
 			encoded, err := json.Marshal(result)
 			must.NoError(t, err)
-			must.EqOp(t, testCase.want, string(encoded))
+			must.EqJSON(t, testCase.want, string(encoded))
 		})
 	}
 }

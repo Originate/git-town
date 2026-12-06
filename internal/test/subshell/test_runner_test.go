@@ -100,8 +100,18 @@ func TestMockingRunner(t *testing.T) {
 			}
 			runResult, err := r.QueryWithCode(&subshell.Options{}, "echo", "hello")
 			must.EqOp(t, "hello", runResult.Output)
+			must.EqOp(t, "hello\n", runResult.Stdout)
 			must.EqOp(t, 0, runResult.ExitCode)
 			must.NoError(t, err)
+		})
+		t.Run("separate stdout and stderr", func(t *testing.T) {
+			t.Parallel()
+			runner := subshell.TestRunner{} //exhaustruct:ignore
+			result, err := runner.QueryWithCode(&subshell.Options{}, "bash", "-c", "printf output; printf error >&2")
+			must.NoError(t, err)
+			must.EqOp(t, "output", result.Stdout)
+			must.StrContains(t, result.Output, "output")
+			must.StrContains(t, result.Output, "error")
 		})
 		t.Run("exit code 1", func(t *testing.T) {
 			t.Parallel()
