@@ -347,6 +347,7 @@ and will be removed in future versions of Git Town.`
 	SkipNoFinalSnapshot                   = "found no final snapshot"
 	SkipNoInitialBranchInfo               = "found no information about branch %s in the initial snapshot"
 	SkipNothingToDo                       = "nothing to skip"
+	SkipWalkBeforeFirstBranch             = "cannot skip before the walk reaches its first branch"
 	SquashCannotReadFile                  = "cannot read squash message file %s: %w"
 	SquashCommitAuthorProblem             = "error getting squash commit author: %w"
 	SquashCommitAuthorQuery               = "Please choose an author for the squash commit:"
@@ -396,6 +397,9 @@ and will be removed in future versions of Git Town.`
 	ValueInvalid = `invalid value for %s: %q. Please provide either "yes" or "no"`
 
 	WalkAllOrStack                 = "please provide either --all or --stack"
+	WalkAmendBranchNotCheckedOut   = "cannot amend branch %q because it is not checked out"
+	WalkAmendRequiresCleanWorktree = "uncommitted changes exist before running the walk command. Save your changes or update submodules to the commits recorded by this branch before continuing"
+	WalkAmendRequiresCommand       = "--amend requires a command to run on each branch"
 	WalkDetachedHead               = "please check out the branch from which to walk"
 	WalkDone                       = "Branch walk done."
 	WalkNoDryRun                   = "there is no dry-run mode for walking through branches on your shell, please call with a command to run on each branch"

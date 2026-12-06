@@ -222,6 +222,9 @@ type skipData struct {
 func validateSkipData(data skipData, repo execute.OpenRepoResult) error {
 	if unfinishedDetails, hasUnfinishedDetails := data.runState.UnfinishedDetails.Get(); hasUnfinishedDetails {
 		if !unfinishedDetails.CanSkip {
+			if data.runState.Command == "walk" {
+				return errors.New(messages.SkipWalkBeforeFirstBranch)
+			}
 			return errors.New(messages.SkipBranchHasConflicts)
 		}
 	}

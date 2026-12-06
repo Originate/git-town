@@ -1,0 +1,123 @@
+@skipWindows
+Feature: amend changes safely in a repository with a submodule
+
+  Background:
+    Given a Git repo with origin
+    And my repo has a Git submodule
+    And the branches
+      | NAME    | TYPE    | PARENT | LOCATIONS |
+      | feature | feature | main   | local     |
+    And the current branch is "feature" and the previous branch is "main"
+    And local Git setting "submodule.recurse" is "false"
+
+  Scenario Outline: stop before the command when a checkout changes the recorded submodule commit
+    Given I ran "git -C submodule tag child-original"
+    And I ran "git -C submodule commit --allow-empty -m changed"
+    And I ran "git add submodule"
+    And I ran "git commit -m bump-submodule"
+    And I ran "git tag original-feature feature"
+    And I ran "git tag original-main main"
+    And I ran "git checkout main"
+    And I ran "git -C submodule checkout child-original"
+    And local Git setting "submodule.submodule.ignore" is "<ignore>"
+    When I run "git-town walk --all --amend echo hello"
+    Then Git Town runs the commands
+      | BRANCH | COMMAND              |
+      | main   | git checkout feature |
+    And Git Town prints the error:
+      """
+      uncommitted changes exist before running the walk command
+      """
+    And the current branch is still "feature"
+    When I run "git branch --format='%(refname:short)' --list feature --points-at original-feature"
+    Then Git Town prints:
+      """
+      feature
+      """
+    When I run "git branch --format='%(refname:short)' --list main --points-at original-main"
+    Then Git Town prints:
+      """
+      main
+      """
+    When I run "git -C submodule describe --tags --exact-match HEAD"
+    Then Git Town prints:
+      """
+      child-original
+      """
+    Given I ran "git checkout main"
+    When I run "git-town continue"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      cannot amend branch "feature" because it is not checked out
+      """
+    And the current branch is still "main"
+
+    Examples:
+      | ignore |
+      | none   |
+      | all    |
+
+  Scenario: changes inside a submodule alone leave the parent commit untouched
+    Given I ran "git tag original-feature feature"
+    When I run "git-town walk --all --amend touch submodule/file"
+    Then Git Town runs the commands
+      | BRANCH  | COMMAND              |
+      | feature | touch submodule/file |
+    And Git Town prints:
+      """
+      Branch walk done.
+      """
+    When I run "git branch --format='%(refname:short)' --list feature --points-at original-feature"
+    Then Git Town prints:
+      """
+      feature
+      """
+    When I run "git -C submodule status --porcelain"
+    Then Git Town prints:
+      """
+      ?? file
+      """
+
+  Scenario: preserve an initially staged submodule change before branch checkout
+    Given I ran "git -C submodule tag child-original"
+    And I ran "git -C submodule commit --allow-empty -m changed"
+    And I ran "git add submodule"
+    And I ran "git commit -m bump-submodule"
+    And I ran "git checkout main"
+    And I ran "git add submodule"
+    And local Git setting "submodule.submodule.ignore" is "all"
+    When I run "git-town walk --all --amend echo hello"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      uncommitted changes exist before running the walk command
+      """
+    And Git Town does not print "git town skip"
+    And the current branch is still "main"
+    When I run "git-town skip"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      cannot skip before the walk reaches its first branch
+      """
+    And the current branch is still "main"
+    When I run "git diff --cached --ignore-submodules=dirty --name-only"
+    Then Git Town prints:
+      """
+      submodule
+      """
+    Given I ran "git -C submodule checkout child-original"
+    And I ran "git add submodule"
+    And I ran "git config submodule.recurse true"
+    When I run "git-town continue"
+    Then Git Town runs the commands
+      | BRANCH  | COMMAND              |
+      | main    | git checkout feature |
+      | feature | echo hello           |
+      |         | git checkout main    |
+    And Git Town prints:
+      """
+      Branch walk done.
+      """
+    And the current branch is now "main"
