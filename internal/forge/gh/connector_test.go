@@ -12,6 +12,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/gh"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/gohacks/stringslice"
 	"github.com/git-town/git-town/v24/internal/gohacks/stringss"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
@@ -275,6 +276,7 @@ func newTestConnector(frontend *recordingRunner) gh.Connector {
 	return gh.Connector{
 		Backend:        proposalQuerier{},
 		BrowserEnabled: browserdomain.BrowserEnabled(false),
+		FinalMessages:  stringslice.NewCollector(),
 		Frontend:       frontend,
 		Log:            print.Logger{},
 	}
