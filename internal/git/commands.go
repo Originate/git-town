@@ -326,6 +326,8 @@ func (self *Commands) Commit(runner subshelldomain.Runner, useMessage configdoma
 		args = append(args, "--no-edit")
 	case configdomain.EditDefaultMessage:
 		// This is the default behaviour of `git commit`.
+	default:
+		panic(fmt.Sprintf("unknown UseMessage variant: %T", useMessage))
 	}
 	if author, hasAuthor := author.Get(); hasAuthor {
 		args = append(args, "--author", author.String())
@@ -720,6 +722,8 @@ func (self *Commands) MergeNoFastForward(runner subshelldomain.Runner, useMessag
 		// Until cucumber tests run git subcommands in a tty we have to explicitly set
 		// `--edit` mode to test commit message behaviour.
 		args = append(args, "--edit")
+	default:
+		panic(fmt.Sprintf("unknown UseMessage variant: %T", useMessage))
 	}
 	// Add branch name as the last argument.
 	args = append(args, "--", branch.String())
