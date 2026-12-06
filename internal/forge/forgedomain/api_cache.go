@@ -109,7 +109,12 @@ func (self *APICache) removeSearchResult(source gitdomain.LocalBranchName) {
 	})
 }
 
-type Result any
+// Result is the result of an API call that the APICache stores.
+//
+//sumtype:decl
+type Result interface {
+	isResult()
+}
 
 // the result of a find operation
 type lookupResult struct {
@@ -118,8 +123,12 @@ type lookupResult struct {
 	target   gitdomain.LocalBranchName
 }
 
+func (self lookupResult) isResult() {}
+
 // the result of a search operation
 type searchResult struct {
 	proposals []Proposal
 	source    gitdomain.LocalBranchName
 }
+
+func (self searchResult) isResult() {}
