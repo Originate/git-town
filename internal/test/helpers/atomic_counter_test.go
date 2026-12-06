@@ -38,8 +38,8 @@ func TestAtomicCounter(t *testing.T) {
 	t.Run("sequential calls", func(t *testing.T) {
 		t.Parallel()
 		counter := helpers.AtomicCounter{}
-		must.NotEqOp(t, "0", counter.NextAsString())
-		must.NotEqOp(t, "1", counter.NextAsString())
-		must.NotEqOp(t, "2", counter.NextAsString())
+		must.EqOp(t, "1", counter.NextAsString())
+		must.EqOp(t, "2", counter.NextAsString())
+		must.EqOp(t, "3", counter.NextAsString())
 	})
 }
