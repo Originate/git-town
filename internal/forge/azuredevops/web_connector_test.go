@@ -26,12 +26,12 @@ func TestWebConnector(t *testing.T) {
 		t.Parallel()
 		url := giturl.Parse("https://kevingoslar@dev.azure.com/kevingoslar/tikibase/_git/tikibase").GetOrPanic()
 		connector := azuredevops.WebConnector{
+			BrowserExecutable: None[browserdomain.BrowserExecutable](),
 			HostedRepoInfo: forgedomain.HostedRepoInfo{
 				Hostname:     url.Host,
 				Organization: url.Org,
 				Repository:   url.Repo,
 			},
-			BrowserExecutable: None[browserdomain.BrowserExecutable](),
 		}
 		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
 			Branch:         "feature",
