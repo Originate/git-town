@@ -47,3 +47,15 @@ Feature: report auto-resolved phantom merge conflicts when another file has a re
       CONFLICT (content): Merge conflict in extra
       """
     And a merge is now in progress
+
+  Scenario: undo
+    When I run "git-town undo"
+    Then Git Town runs the commands
+      | BRANCH   | COMMAND                                                 |
+      | branch-2 | git merge --abort                                       |
+      |          | git checkout main                                       |
+      | main     | git reset --hard {{ sha 'main changes extra' }}         |
+      |          | git branch branch-1 {{ sha-initial 'branch-1 commit' }} |
+      |          | git checkout branch-2                                   |
+    And no merge is now in progress
+    And the initial commits exist now
