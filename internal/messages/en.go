@@ -226,6 +226,7 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	ObservedBranchCannotPark    = "cannot park observed branches"
 	ObservedBranchCannotPropose = "cannot propose observed branches"
 	ObservedBranchCannotShip    = "cannot ship observed branches"
+	ObserveDesc                 = "Convert branches into observed branches"
 	ObserveDetachedHead         = "please check out the branch to make observed"
 	ObservedRegexCannotParse    = "unknown observed regex value %q defined in %s: %w"
 	ObservedRegexPrompt         = "Observed regex: "
@@ -270,6 +271,7 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	ProposalSourceCannotUpdate              = "cannot update the proposal source branch on your forge"
 	ProposalTargetBranchUpdateProblem       = "cannot update the target branch of proposal %d on your forge"
 	ProposalURLProblem                      = "cannot determine proposal URL from %s to %s: %w"
+	ProposeCannotCreateTempFile             = "creating the proposal non-interactively because I cannot create a temporary file: %v"
 	ProposeDetached                         = "please check out the branch to propose"
 	PrototypeDetachedHead                   = "please check out the branch to make a prototype branch"
 	PrototypeRemoved                        = "branch %s is no longer a prototype branch"
@@ -373,6 +375,7 @@ and will be removed in future versions of Git Town.`
 	SyncTags                              = "Sync tags: %s\n"
 	SyncWithUpstream                      = "Sync with upstream: %s\n"
 
+	UndoBranchHasNewCommits                 = "cannot undo because these branches received new commits after the last Git Town command:\n%s\n\nUndoing would delete these commits. To undo anyway, run \"git town undo --force\"."
 	UndoCannotRevertCommitOnPerennialBranch = "Cannot undo commit %s because it is on a perennial branch"
 	UndoContinueGuidance                    = "\n\nTo continue after having resolved conflicts, run \"git town continue\".\nTo go back to where you started, run \"git town undo\".\n"
 	UndoCreateOpcodeProblem                 = "cannot create undo operations for %q: %w"

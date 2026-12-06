@@ -1,5 +1,44 @@
 # Git Town Changelog
 
+## 24.2.0 (2026-11-17)
+
+## New Features
+
+- `git town sync` now detects shipped changes more intelligently. When a branch got shipped at the remote, and all its changes are in the parent, it deletes it without syncing first ([#6309](https://github.com/git-town/git-town/pull/6309)).
+
+#### Bug Fixes
+
+- `git town sync` no longer force-pushes twice ([#6305](https://github.com/git-town/git-town/pull/6305)).
+- `git town sync` now behaves correctly when you manually prepended a parent branch ([#6304](https://github.com/git-town/git-town/pull/6304)).
+- `git town sync` now respects the [push-branches](https://www.git-town.com/preferences/push-branches.html) setting when removing the commits of a shipped ancestor ([#6310](https://github.com/git-town/git-town/pull/6310)).
+- `git town sync` now rebases correctly when the parent branch was shipped at the remote ([#6306](https://github.com/git-town/git-town/pull/6306)).
+- `git town sync` no longer rebases on an outdated tracking branch when the tip of `origin/<branch>` is found in the reflog of the local branch ([#6305](https://github.com/git-town/git-town/pull/6305)).
+
+#### Contributors
+
+Huge thanks to @CamilleCodes, @EdRW, @franckspike, @kevgo for contributing code and ideas to 26 shipped pull requests and 1 resolved issue!
+
+## 24.1.1 (2026-11-06)
+
+#### Bug Fixes
+
+- set-parent: allow selecting a parent that is checked out in another worktree ([#6298](https://github.com/git-town/git-town/pull/6298)).
+
+#### Contributors
+
+Shoutout to @JaredSharplin, @WhosNickDoglio, @efim0v, @genx7up, @hamzahamidi, @kevgo, @mrmarufpro for contributing ideas, feedback, and code to 6 shipped pull requests and 3 resolved issues!
+
+## 24.1.0 (2026-09-26)
+
+#### New Features
+
+- `git town diff-parent --name-only` now omits the Git command to make the output easier to parse.
+- The website now provides instructions to install Git Town via `mise`.
+
+#### Contributors
+
+Big thanks to @AllySummers, @LouisDeconinck, @genx7up, @kevgo, @mw00120 for contributing 13 shipped pull requests to 3 resolved issues!
+
 ## 24.0.0 (2026-07-22)
 
 #### BREAKING CHANGES
