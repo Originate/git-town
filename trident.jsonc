@@ -119,6 +119,14 @@
       "ignore-files": ["Makefile"]
     }
   },
+  "commands": {
+    "pitstop": {
+      "test": ["documentation"]
+    },
+    "full": {
+      "test": ["documentation"]
+    }
+  },
   "global-test": [
     {
       "name": "documentation",

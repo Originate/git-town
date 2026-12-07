@@ -66,7 +66,7 @@ fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
 	$(TRIDENT) fix --scope=all
 
 full: ${TRIDENT} ${RTA}  # runs all tests
-	@$(TRIDENT) full --test=documentation
+	@$(TRIDENT) full
 	@make --no-print-directory cuke
 
 fix-optioncompare-in-tests:
@@ -151,7 +151,7 @@ lint-use-equal:
 
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
-	@$(TRIDENT) pitstop --test=documentation --scope=all
+	@$(TRIDENT) pitstop --scope=all
 
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
