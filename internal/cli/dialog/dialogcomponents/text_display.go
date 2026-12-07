@@ -20,9 +20,8 @@ func TextDisplay(title, text string, inputs Inputs, interactive clidomain.Intera
 		text:   text,
 		title:  title,
 	}
-	input := inputs.Next()
-	program := NewProgram(model, input)
-	SendInputs(dialogName, input, program)
+	program := tea.NewProgram(model)
+	SendInputs(dialogName, inputs.Next(), program)
 	dialogResult, err := program.Run()
 	result := dialogResult.(textDisplayModel)
 	return result.status == list.StatusExit, err
