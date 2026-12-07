@@ -70,7 +70,8 @@ doc: install node_modules ${RTA}  # tests the documentation
 	@$(TEXTRUNNER) --offline
 
 fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
-	$(TRIDENT) fix
+# TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
+	$(TRIDENT) fix --scope=all
 
 full: ${TRIDENT} ${RTA}
 	@$(TRIDENT) full --test=doc
@@ -160,8 +161,9 @@ lint-tests-sorted:
 lint-use-equal:
 	@(cd tools/use_equal && go build) && ./tools/use_equal/use_equal
 
-ps: ${TRIDENT}  # runs the pitstop command
-	@$(TRIDENT) pitstop --test=doc
+ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
+# TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
+	@$(TRIDENT) pitstop --test=doc --scope=all
 
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
@@ -178,9 +180,7 @@ stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
 .PHONY: test
-test: install node_modules ${TRIDENT} ${RTA}  # runs all the tests
-	@$(TRIDENT) pitstop --test=doc
-	@make --no-print-directory cuke
+test: ps cuke  # runs all the tests
 
 test-go: ${RTA}  # smoke tests while working on the Go code
 	@$(CONC) --show=names \
