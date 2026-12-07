@@ -6,6 +6,10 @@
       "fix": {
         "before": [
           {
+            "name": "alphasort",
+            "command": "tools/rta alphasort fix"
+          },
+          {
             "name": "optioncompare in tests",
             "command": "make --no-print-directory fix-optioncompare-in-tests"
           },

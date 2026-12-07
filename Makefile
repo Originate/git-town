@@ -191,6 +191,7 @@ UNIT_TEST_DIRS = \
 	./tools/lint_cached_connectors/... \
 	./tools/lint_steps/... \
 	./tools/messages_sorted/... \
+	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
 	./tools/tests_sorted/...
 
