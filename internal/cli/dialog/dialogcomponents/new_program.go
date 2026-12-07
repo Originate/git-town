@@ -15,17 +15,17 @@ import (
 // so whether the dialog would appear in the output of an end-to-end test
 // depends on how fast the machine running the test processes the test input.
 // Not rendering the dialog in end-to-end tests makes their output deterministic.
-func NewProgram(dialogName string, testInputOpt Option[Input], model tea.Model) *tea.Program {
-	testInput, hasTestInput := testInputOpt.Get()
+func NewProgram(dialogName string, testInput Option[Input], model tea.Model) *tea.Program {
+	testInputData, hasTestInput := testInput.Get()
 	if !hasTestInput {
 		return tea.NewProgram(model)
 	}
-	if dialogName != testInput.StepName {
-		panic(fmt.Sprintf("mismatching dialog names: want %q but have %q", dialogName, testInput.StepName))
+	if dialogName != testInputData.StepName {
+		panic(fmt.Sprintf("mismatching dialog names: want %q but have %q", dialogName, testInputData.StepName))
 	}
 	program := tea.NewProgram(model, tea.WithInput(nil), tea.WithoutRenderer())
 	go func() {
-		for _, message := range testInput.Messages {
+		for _, message := range testInputData.Messages {
 			program.Send(message)
 		}
 	}()
