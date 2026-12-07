@@ -66,7 +66,7 @@ fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
 	$(TRIDENT) fix --scope=all
 
 full: ${TRIDENT} ${RTA}  # runs all tests
-	@$(TRIDENT) full --test=doc
+	@$(TRIDENT) full --test=documentation
 	@make --no-print-directory cuke
 
 fix-optioncompare-in-tests:
