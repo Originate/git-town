@@ -107,8 +107,6 @@ lint-all: lint ${RTA}  # runs all linters
 	@(cd tools/lint_steps && make test)
 	@echo lint tools/messages_sorted
 	@(cd tools/messages_sorted && make lint)
-	@echo lint tools/messy_output
-	@(cd tools/messy_output && make test)
 	@echo lint tools/optioncompare
 	@(cd tools/optioncompare && make test)
 	@echo lint tools/print_config_exhaustive
@@ -133,9 +131,6 @@ lint-iterate-map:
 
 lint-messages-sorted:
 	@(cd tools/messages_sorted && go build) && ./tools/messages_sorted/messages_sorted
-
-lint-messy-output:
-	@(cd tools/messy_output && go build) && ./tools/messy_output/messy_output
 
 lint-optioncompare:
 	@(cd tools/optioncompare && go build) && ./tools/optioncompare/optioncompare github.com/git-town/git-town/v24/...
@@ -196,7 +191,6 @@ UNIT_TEST_DIRS = \
 	./tools/lint_cached_connectors/... \
 	./tools/lint_steps/... \
 	./tools/messages_sorted/... \
-	./tools/messy_output/... \
 	./tools/stats_release/... \
 	./tools/tests_sorted/...
 
