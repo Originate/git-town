@@ -110,6 +110,10 @@ help:  # prints all available targets
 install:  # builds for the current platform
 	@go install -ldflags="-s -w"
 
+keep-sorted: ${RTA}
+	@$(RTA) --install ripgrep
+	@$(KEEPSORTED) $(shell $(RTA) ripgrep -l --hidden 'keep-sorted end' ./ --glob '!{.git,Makefile}')
+
 lint: node_modules ${RTA}  # lints the main codebase concurrently
 	@$(CONC) --show=names \
 		"make --no-print-directory lint-smoke" \
@@ -168,10 +172,6 @@ lint-all: lint ${RTA}  # runs all linters
 	@(cd tools/tests_sorted && make test)
 	@echo lint tools/use_equal
 	@(cd tools/use_equal && make test)
-
-keep-sorted: ${RTA}
-	@$(RTA) --install ripgrep
-	@$(KEEPSORTED) $(shell $(RTA) ripgrep -l --hidden 'keep-sorted end' ./ --glob '!{.git,Makefile}')
 
 lint-cached-connectors:
 	@(cd tools/lint_cached_connectors && go build) && ./tools/lint_cached_connectors/lint_cached_connectors
