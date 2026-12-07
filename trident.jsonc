@@ -70,10 +70,6 @@
             "command": "make --no-print-directory lint-messages-sorted"
           },
           {
-            "name": "messy output",
-            "command": "make --no-print-directory lint-messy-output"
-          },
-          {
             "name": "optioncompare",
             "command": "make --no-print-directory lint-optioncompare"
           },

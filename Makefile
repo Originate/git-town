@@ -65,8 +65,9 @@ fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
 	$(TRIDENT) fix --scope=all
 
-full: ${TRIDENT} ${RTA}
+full: ${TRIDENT} ${RTA}  # runs all tests
 	@$(TRIDENT) full --test=doc
+	@make --no-print-directory cuke
 
 fix-optioncompare-in-tests:
 	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
@@ -169,14 +170,6 @@ stats: ${RTA}  # shows code statistics
 
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
-
-.PHONY: test
-test: ps cuke  # runs all the tests
-
-test-go: ${RTA}  # smoke tests while working on the Go code
-	@$(CONC) --show=names \
-		"make --no-print-directory lint" \
-		"make --no-print-directory unit"
 
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \
