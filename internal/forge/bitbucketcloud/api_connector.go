@@ -176,7 +176,7 @@ func (self APIConnector) SquashMergeProposal(number forgedomain.ProposalNumber, 
 func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
 	number := proposalData.Data().Number
 	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+number.String()))
-	bitbucketProposalData, err := self.proposalData(number)
+	bitbucketProposalData, err := self.loadProposalData(number)
 	if err != nil {
 		self.log.Finished(err)
 		return err
@@ -190,7 +190,7 @@ func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInt
 func (self APIConnector) UpdateProposalSource(proposalData forgedomain.ProposalInterface, source gitdomain.LocalBranchName) error {
 	number := proposalData.Data().Number
 	self.log.Start(messages.APIUpdateProposalSource, colors.BoldGreen().Styled("#"+number.String()), colors.BoldCyan().Styled(source.String()))
-	data, err := self.proposalData(number)
+	data, err := self.loadProposalData(number)
 	if err != nil {
 		self.log.Finished(err)
 		return err
@@ -204,7 +204,7 @@ func (self APIConnector) UpdateProposalSource(proposalData forgedomain.ProposalI
 func (self APIConnector) UpdateProposalTarget(proposalData forgedomain.ProposalInterface, target gitdomain.LocalBranchName) error {
 	number := proposalData.Data().Number
 	self.log.Start(messages.APIUpdateProposalTarget, colors.BoldGreen().Styled("#"+number.String()), colors.BoldCyan().Styled(target.String()))
-	data, err := self.proposalData(number)
+	data, err := self.loadProposalData(number)
 	if err != nil {
 		self.log.Finished(err)
 		return err
@@ -237,8 +237,8 @@ func (self APIConnector) VerifyCredentials() forgedomain.VerifyCredentialsResult
 	}
 }
 
-// proposalData loads the current state of the given proposal from the Bitbucket API.
-func (self APIConnector) proposalData(number forgedomain.ProposalNumber) (forgedomain.BitbucketCloudProposalData, error) {
+// loadProposalData loads the current state of the given proposal from the Bitbucket API.
+func (self APIConnector) loadProposalData(number forgedomain.ProposalNumber) (forgedomain.BitbucketCloudProposalData, error) {
 	var emptyResult forgedomain.BitbucketCloudProposalData
 	response, err := self.client.Value.Repositories.PullRequests.Get(&bitbucket.PullRequestsOptions{
 		ID:       number.String(),
