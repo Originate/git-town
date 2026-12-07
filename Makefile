@@ -95,6 +95,9 @@ fix: ${RTA}  # runs all linters and auto-fixes
 	tools/generate_opcodes_all.sh
 	$(CUCUMBERSORT) format
 
+fix-optioncompare-in-tests:
+	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
+
 generate-json-schema:  # exports the JSON-Schema for the configuration file
 	(cd tools/generate_json_schema && go build) && ./tools/generate_json_schema/generate_json_schema > docs/git-town.schema.json
 
@@ -166,9 +169,6 @@ lint-all: lint ${RTA}  # runs all linters
 	@echo lint tools/use_equal
 	@(cd tools/use_equal && make test)
 
-fix-optioncompare-in-tests:
-	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
-
 keep-sorted: ${RTA}
 	@$(RTA) --install ripgrep
 	@$(KEEPSORTED) $(shell $(RTA) ripgrep -l --hidden 'keep-sorted end' ./ --glob '!{.git,Makefile}')
@@ -191,11 +191,11 @@ lint-messages-sorted:
 lint-messy-output:
 	@(cd tools/messy_output && go build) && ./tools/messy_output/messy_output
 
-lint-print-config:
-	@(cd tools/print_config_exhaustive && go build) && ./tools/print_config_exhaustive/print_config_exhaustive
-
 lint-optioncompare:
 	@(cd tools/optioncompare && go build) && ./tools/optioncompare/optioncompare github.com/git-town/git-town/v24/...
+
+lint-print-config:
+	@(cd tools/print_config_exhaustive && go build) && ./tools/print_config_exhaustive/print_config_exhaustive
 
 lint-smoke: ${RTA}  # runs only the essential linters
 # TODO: re-enable exhaustruct when it supports Go 1.27
@@ -259,12 +259,12 @@ unit-all: install  # runs all the unit tests
 	env GOGC=off go test -count=1 -shuffle=on -timeout=60s $(UNIT_TEST_DIRS)
 	make --no-print-directory unit-text-runner
 
-unit-text-runner: ${RTA} node_modules
-	@$(NODE) --test text-runner/**/*.test.ts
-
 unit-race: install  # runs all the unit tests with race detector
 	env GOGC=off go test -count=1 -timeout 60s -race $(UNIT_TEST_DIRS)
 	cd website && make --no-print-directory unit
+
+unit-text-runner: ${RTA} node_modules
+	@$(NODE) --test text-runner/**/*.test.ts
 
 update: ${RTA}  # updates all dependencies
 	go get -u ./...
