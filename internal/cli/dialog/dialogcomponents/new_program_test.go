@@ -21,7 +21,7 @@ func TestNewProgram(t *testing.T) {
 		defer func() {
 			must.EqOp(t, `mismatching dialog names: want "test-dialog" but have "other-dialog"`, recover())
 		}()
-		dialogcomponents.NewProgram(testModel{submitted: false}, "test-dialog", Some(testInput))
+		dialogcomponents.NewProgram("test-dialog", Some(testInput), testModel{submitted: false})
 	})
 
 	t.Run("with test input", func(t *testing.T) {
@@ -33,7 +33,7 @@ func TestNewProgram(t *testing.T) {
 		}
 		var dialogResult tea.Model
 		output := captureStdout(t, func() {
-			program := dialogcomponents.NewProgram(testModel{submitted: false}, "test-dialog", Some(testInput))
+			program := dialogcomponents.NewProgram("test-dialog", Some(testInput), testModel{submitted: false})
 			var err error
 			dialogResult, err = program.Run()
 			must.NoError(t, err)

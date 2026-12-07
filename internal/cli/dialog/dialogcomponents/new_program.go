@@ -15,7 +15,7 @@ import (
 // so whether the dialog would appear in the output of an end-to-end test
 // depends on how fast the machine running the test processes the test input.
 // Not rendering the dialog in end-to-end tests makes their output deterministic.
-func NewProgram(model tea.Model, dialogName string, testInputOpt Option[Input]) *tea.Program {
+func NewProgram(dialogName string, testInputOpt Option[Input], model tea.Model) *tea.Program {
 	testInput, hasTestInput := testInputOpt.Get()
 	if !hasTestInput {
 		return tea.NewProgram(model)
