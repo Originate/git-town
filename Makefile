@@ -149,6 +149,9 @@ lint-tests-sorted:
 lint-use-equal:
 	@(cd tools/use_equal && go build) && ./tools/use_equal/use_equal
 
+postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
+	@$(TRIDENT) postedit
+
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
 	@$(TRIDENT) pitstop --scope=all
