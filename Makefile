@@ -20,11 +20,7 @@ TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
 
-cuke: install  # runs all end-to-end tests with nice output
-	@env $(GO_TEST_ARGS) messyoutput=0 go test -v
-	@env $(GO_TEST_ARGS) messyoutput=1 go test -v
-
-cukeall: install  # runs all end-to-end tests on CI
+cuke: install  # runs all end-to-end tests
 	@env $(GO_TEST_ARGS) go test -v
 
 cuke-prof: install  # creates a flamegraph for the end-to-end tests
@@ -71,6 +67,9 @@ fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
 
 full: ${TRIDENT} ${RTA}
 	@$(TRIDENT) full --test=doc
+
+fix-optioncompare-in-tests:
+	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
 
 fix-optioncompare-in-tests:
 	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...

@@ -1,10 +1,8 @@
 name: end-to-end tests on old Git version
-
 on:
   push:
     branches: [main]
   pull_request:
-
 jobs:
   end-to-end-old:
     runs-on: ubuntu-latest
@@ -32,5 +30,5 @@ jobs:
           make all
           sudo make install
           git --version
-      - run: make cukeall
+      - run: make cuke
         shell: 'script -q -e -c "bash {0}"' # this creates /dev/tty needed by BubbleTea
