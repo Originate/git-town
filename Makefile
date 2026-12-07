@@ -159,7 +159,7 @@ lint-use-equal:
 
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
-	@$(TRIDENT) pitstop --test=doc --scope=all
+	@$(TRIDENT) pitstop --test=documentation --scope=all
 
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook

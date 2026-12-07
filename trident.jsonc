@@ -121,7 +121,7 @@
   },
   "global-test": [
     {
-      "name": "doc",
+      "name": "documentation",
       "command": "make --no-print-directory doc"
     }
   ]
