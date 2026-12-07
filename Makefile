@@ -7,14 +7,12 @@ CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
-EXHAUSTRUCT  = $(RTA) exhaustruct
 GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
 SCC          = $(RTA) scc
-TAPLO        = $(RTA) taplo
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
 contest: ${RTA}  # run the Contest server
