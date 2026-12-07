@@ -44,7 +44,7 @@
 
     {
       "type": "test-file",
-      "files": ".cucumber-sort.json",
+      "files": "cucumber-sort.json",
       "run": "tools/rta cucumber-sort format"
     }
   ],
