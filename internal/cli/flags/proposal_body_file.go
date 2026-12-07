@@ -15,6 +15,7 @@ const (
 func ProposalBodyFile() (AddFunc, ReadProposalBodyFileFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(bodyFileLong, bodyFileShort, "", "Read the proposal body from the given file (use \"-\" to read from STDIN)")
+		markFilenameFlag(cmd, bodyFileLong)
 	}
 	readFlag := func(cmd *cobra.Command) (Option[gitdomain.ProposalBodyFile], error) {
 		return readStringOptFlag[gitdomain.ProposalBodyFile](cmd.Flags(), bodyFileLong)
