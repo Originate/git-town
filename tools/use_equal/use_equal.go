@@ -62,7 +62,13 @@ func lintFile(filePath string) error {
 
 func main() {
 	err := filepath.Walk(".", func(path string, fileInfo os.FileInfo, err error) error {
-		if err != nil || shouldSkipPath(path) || fileInfo.IsDir() || !strings.HasSuffix(path, ".go") {
+		if err != nil {
+			return err
+		}
+		if shouldSkipPath(path) {
+			return filepath.SkipDir
+		}
+		if fileInfo.IsDir() || !strings.HasSuffix(path, ".go") {
 			return err
 		}
 		if err := lintFile(path); err != nil {
