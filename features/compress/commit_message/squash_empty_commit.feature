@@ -18,13 +18,12 @@ Feature: squash strategy preserves an empty commit message
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                                   |
-      | feature | git fetch --prune --tags                                                                  |
-      |         | git reset --soft main --                                                                  |
-      |         | git -c i18n.commitEncoding=UTF-8 commit --file=- --cleanup=verbatim --allow-empty-message |
-      |         | git push --force-with-lease --force-if-includes                                           |
+      | BRANCH  | COMMAND                                                   |
+      | feature | git fetch --prune --tags                                  |
+      |         | git reset --soft main --                                  |
+      |         | git commit --cleanup=verbatim -m "" --allow-empty-message |
+      |         | git push --force-with-lease --force-if-includes           |
     And all branches are now synchronized
-    And the head commit on branch "feature" now has this verbatim commit message ""
     And file "empty_file" still has content "empty content"
     And file "main_file" still has content "main content"
 

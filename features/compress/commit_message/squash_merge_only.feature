@@ -21,10 +21,13 @@ Feature: squash strategy retains the commit message for a merge-only range
       | BRANCH  | COMMAND                                                             |
       | feature | git fetch --prune --tags                                            |
       |         | git reset --soft main --                                            |
-      |         | git -c i18n.commitEncoding=UTF-8 commit --file=- --cleanup=verbatim |
+      |         | git commit --cleanup=verbatim -m "Merge branch 'main' into feature" |
       |         | git push --force-with-lease --force-if-includes                     |
     And all branches are now synchronized
-    And the head commit on branch "feature" now has this verbatim commit message "Merge branch 'main' into feature\n"
+    And commit "Merge branch 'main' into feature" on branch "feature" now has this full commit message
+      """
+      Merge branch 'main' into feature
+      """
     And file "main_file" still has content "main content"
     And file "merge_file" still has content "merge content"
 

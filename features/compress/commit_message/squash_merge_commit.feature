@@ -17,11 +17,11 @@ Feature: squash strategy skips merge commit messages
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                             |
-      | feature | git fetch --prune --tags                                            |
-      |         | git reset --soft main --                                            |
-      |         | git -c i18n.commitEncoding=UTF-8 commit --file=- --cleanup=verbatim |
-      |         | git push --force-with-lease --force-if-includes                     |
+      | BRANCH  | COMMAND                                         |
+      | feature | git fetch --prune --tags                        |
+      |         | git reset --soft main --                        |
+      |         | git commit --cleanup=verbatim -m "commit 1      |
+      |         | git push --force-with-lease --force-if-includes |
     And all branches are now synchronized
     And these commits exist now
       | BRANCH  | LOCATION      | MESSAGE     |

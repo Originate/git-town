@@ -160,7 +160,7 @@ This is the default behavior.
 
 With `--strategy=squash`,
 the compressed commit contains the non-merge commit messages in their original
-order without reformatting them.
+order.
 It puts an empty line between them.
 If the compressed range contains only merge commits,
 it uses the merge commit messages instead of producing an empty message.

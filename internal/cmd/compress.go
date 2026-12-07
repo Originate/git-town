@@ -150,7 +150,7 @@ type compressData struct {
 
 type compressBranchData struct {
 	branchType       configdomain.BranchType
-	cleanupVerbatim  bool // whether to preserve the exact commit message content
+	cleanupVerbatim  bool // whether to commit the combined message without cleanup
 	commitCount      int  // number of commits in this branch
 	name             gitdomain.LocalBranchName
 	newCommitMessage gitdomain.CommitMessage // the commit message to use for the compressed commit in this branch
@@ -285,22 +285,11 @@ func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain
 		if !hasParent {
 			return emptyResult, configdomain.ProgramFlowExit, fmt.Errorf(messages.CompressBranchNoParent, branchNameToCompress)
 		}
-		var commits gitdomain.Commits
-		var commitSHAs gitdomain.SHAs
-		var commitCount int
-		if useSquashStrategy {
-			commitSHAs, err = repo.Git.CommitSHAsInFeatureBranch(repo.Backend, branchNameToCompress, parentBranch.BranchName())
-			if err != nil {
-				return emptyResult, configdomain.ProgramFlowExit, err
-			}
-			commitCount = len(commitSHAs)
-		} else {
-			commits, err = repo.Git.CommitsInBranch(repo.Backend, branchNameToCompress, parent)
-			if err != nil {
-				return emptyResult, configdomain.ProgramFlowExit, err
-			}
-			commitCount = len(commits)
+		commits, err := repo.Git.CommitsInBranch(repo.Backend, branchNameToCompress, parent)
+		if err != nil {
+			return emptyResult, configdomain.ProgramFlowExit, err
 		}
+		commitCount := len(commits)
 		if commitCount == 0 {
 			continue
 		}
@@ -311,11 +300,11 @@ func determineCompressData(repo execute.OpenRepoResult, message Option[gitdomain
 				return emptyResult, configdomain.ProgramFlowExit, err
 			}
 			if len(commitSHAsToUse) == 0 {
-				commitSHAsToUse = commitSHAs
+				commitSHAsToUse = commits.SHAs()
 			}
 			commitMessages := make(gitdomain.CommitMessages, len(commitSHAsToUse))
 			for c, sha := range commitSHAsToUse {
-				commitMessages[c], err = repo.Git.CommitMessageVerbatim(repo.Backend, sha)
+				commitMessages[c], err = repo.Git.CommitMessage(repo.Backend, sha)
 				if err != nil {
 					return emptyResult, configdomain.ProgramFlowExit, err
 				}

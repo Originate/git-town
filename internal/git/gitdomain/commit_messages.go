@@ -13,15 +13,9 @@ func NewCommitMessages(messages ...string) CommitMessages {
 }
 
 func (self CommitMessages) Join() CommitMessage {
-	var result strings.Builder
+	messages := make([]string, len(self))
 	for c, message := range self {
-		if c > 0 {
-			result.WriteByte('\n')
-		}
-		result.WriteString(message.String())
-		if c < len(self)-1 && !strings.HasSuffix(message.String(), "\n") {
-			result.WriteByte('\n')
-		}
+		messages[c] = message.String()
 	}
-	return CommitMessage(result.String())
+	return CommitMessage(strings.Join(messages, "\n\n"))
 }

@@ -164,8 +164,6 @@
     "^(these|no) commits exist now$",
     "^these committed files exist now$",
     "^commit \".*\" on branch \".*\" now has this full commit message$",
-    "^the head commit on branch \".*\" now has this verbatim commit message \".*\"$",
-    "^the head commit on branch \".*\" now puts message \".*\" before messages \".*\" and \".*\"$",
     "^the uncommitted file has content:$",
     "^file \".*\" (now|still) has content",
     "^the main branch is (now|still) .*$",

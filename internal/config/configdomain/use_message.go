@@ -33,7 +33,7 @@ func (self *UseMessage) GetCustomMessageOrPanic() gitdomain.CommitMessage {
 	panic("UseMessage is not UseCustomMessage")
 }
 
-// IsCleanupVerbatim indicates that Git should preserve the exact custom commit message.
+// IsCleanupVerbatim indicates that Git should not clean up the custom commit message.
 func (self *UseMessage) IsCleanupVerbatim() bool {
 	return self.cleanupVerbatim
 }
@@ -86,7 +86,7 @@ func UseCustomMessageOr(message Option[gitdomain.CommitMessage], other UseMessag
 	return other
 }
 
-// UseCustomMessageVerbatim indicates that the exact custom message should be used without cleanup.
+// UseCustomMessageVerbatim indicates that the custom message should be used without cleanup.
 func UseCustomMessageVerbatim(message gitdomain.CommitMessage) UseMessage {
 	return UseMessage{
 		cleanupVerbatim:    true,
