@@ -1,4 +1,4 @@
-# rumdl configuration file for formating CHANGELOG.md
+# rumdl configuration file for formatting CHANGELOG.md
 
 include = ["CHANGELOG.md"]
 exclude = ["vendor/**", "tools/node_modules/**", "website/book/**"]
