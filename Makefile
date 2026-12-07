@@ -1,10 +1,6 @@
 RTA_VERSION = 0.43.3
 TRIDENT_VERSION = 0.2.1
 
-# internal data and state
-RELEASE_VERSION := "24.2.0"
-GO_TEST_ARGS = LANG=C GOGC=off
-
 RTA          = tools/rta@$(RTA_VERSION)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)
 CONC         = $(RTA) conc
@@ -277,3 +273,5 @@ node_modules: package-lock.json ${RTA}
 	@touch node_modules  # update timestamp so that Make doesn't re-install it on every command
 
 .DEFAULT_GOAL := help
+GO_TEST_ARGS = LANG=C GOGC=off
+RELEASE_VERSION := "24.2.0"
