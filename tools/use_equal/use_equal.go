@@ -78,7 +78,8 @@ func main() {
 // indicates whether a given path should be skipped
 func shouldSkipPath(path string) bool {
 	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	if strings.HasPrefix(cleanedPath, "vendor"+string(filepath.Separator)) {
+	topLevelName, _, _ := strings.Cut(cleanedPath, string(filepath.Separator))
+	if topLevelName == ".rumdl_cache" || topLevelName == "vendor" {
 		return true
 	}
 	if strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator)) {
