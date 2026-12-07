@@ -9,4 +9,4 @@ enabled = false
 
 # text-wrap
 [MD013]
-reflow = false # Enable automatic text reflow/wrapping
+reflow = false # disable text wrapping
