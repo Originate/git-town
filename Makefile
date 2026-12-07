@@ -36,7 +36,7 @@ TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
 
-cuke: install  # runs all end-to-end tests on CI
+cuke: install  # runs all end-to-end tests
 	@env $(GO_TEST_ARGS) go test -v
 
 cuke-prof: install  # creates a flamegraph for the end-to-end tests
