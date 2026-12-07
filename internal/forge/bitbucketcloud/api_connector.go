@@ -89,7 +89,7 @@ func (self APIConnector) FindProposal(branch, target gitdomain.LocalBranchName) 
 }
 
 func (self APIConnector) ProposalUpdateOptions(data forgedomain.BitbucketCloudProposalData) *bitbucket.PullRequestsOptions {
-	// Bitbucket's update endpoint deletes all fields that aren't set here,
+	// Bitbucket's update endpoint deletes all fields that aren't set,
 	// so we need to send the complete state of the proposal.
 	return &bitbucket.PullRequestsOptions{
 		ID:                data.Number.String(),
