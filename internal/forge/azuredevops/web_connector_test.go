@@ -22,6 +22,27 @@ func TestWebConnector(t *testing.T) {
 		Repository:        url.Repo,
 	}
 
+	t.Run("HTTPS remote", func(t *testing.T) {
+		t.Parallel()
+		url := giturl.Parse("https://kevingoslar@dev.azure.com/kevingoslar/tikibase/_git/tikibase").GetOrPanic()
+		connector := azuredevops.WebConnector{
+			BrowserExecutable: None[browserdomain.BrowserExecutable](),
+			Hostname:          url.Host,
+			Organization:      url.Org,
+			Repository:        url.Repo,
+		}
+		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
+			Branch:         "feature",
+			FrontendRunner: nil,
+			MainBranch:     "main",
+			ParentBranch:   "parent",
+			ProposalBody:   gitdomain.NewProposalBodyOpt("body"),
+			ProposalTitle:  Some(gitdomain.ProposalTitle("title")),
+		})
+		want := "https://dev.azure.com/kevingoslar/tikibase/_git/tikibase/pullrequestcreate?sourceRef=feature&targetRef=parent"
+		must.EqOp(t, want, have)
+	})
+
 	t.Run("NewProposalURL", func(t *testing.T) {
 		t.Parallel()
 		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
