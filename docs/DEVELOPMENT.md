@@ -110,22 +110,12 @@ and debug Git Town when it doesn't.
 
 ### Run all E2E tests
 
-Run the end-to-end tests during development (nicer output):
+Run the end-to-end tests:
 
 <a type="make/command" dir="..">
 
 ```sh
 make cuke
-```
-
-</a>
-
-Run the end-to-end tests as they run on CI:
-
-<a type="make/command" dir="..">
-
-```sh
-make cukeall
 ```
 
 </a>
