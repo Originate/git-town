@@ -553,6 +553,11 @@ func (self *Commands) DiscardOpenChanges(runner subshelldomain.Runner) error {
 	return runner.Run("git", "reset", "--hard")
 }
 
+// DiscardOpenChangesIgnoringSubmoduleWorktrees resets the current repository without resetting its submodules.
+func (self *Commands) DiscardOpenChangesIgnoringSubmoduleWorktrees(runner subshelldomain.Runner) error {
+	return runner.Run("git", "reset", "--hard", "--no-recurse-submodules")
+}
+
 func (self *Commands) DropMostRecentStash(runner subshelldomain.Runner) error {
 	return runner.Run("git", "stash", "drop")
 }

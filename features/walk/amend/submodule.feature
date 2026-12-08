@@ -121,3 +121,30 @@ Feature: amend changes safely in a repository with a submodule
       Branch walk done.
       """
     And the current branch is now "main"
+
+  Scenario: undo preserves tracked edits inside the submodule
+    Given I ran "sh -c 'printf original > submodule/tracked'"
+    And I ran "git -C submodule add tracked"
+    And I ran "git -C submodule commit -m tracked"
+    And I ran "git add submodule"
+    And I ran "git commit -m bump-submodule"
+    And I ran "git tag original-feature feature"
+    And I ran "sh -c 'printf nested-edit > submodule/tracked'"
+    And local Git setting "submodule.recurse" is "true"
+    And a pre-commit hook that always fails
+    When I run "git-town walk --stack --amend touch command-created"
+    Then Git Town prints the error:
+      """
+      Error: exit status 1
+      """
+    Given I ran "git config core.hooksPath .git/nonexistent-hooks"
+    When I run "git-town undo"
+    Then the current branch is still "feature"
+    And file "submodule/tracked" still has content "nested-edit"
+    When I run "git status --porcelain --ignore-submodules=dirty"
+    Then Git Town prints no output
+    When I run "git branch --format='%(refname:short)' --list feature --points-at original-feature"
+    Then Git Town prints:
+      """
+      feature
+      """

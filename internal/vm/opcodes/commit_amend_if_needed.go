@@ -15,7 +15,7 @@ func (self *CommitAmendIfNeeded) Run(args shared.RunArgs) error {
 	if args.Config.Value.NormalConfig.DryRun {
 		return nil
 	}
-	if err := validateWalkAmendBranch(args, self.Branch); err != nil {
+	if err := ValidateWalkAmendBranch(args.Git, args.Backend, self.Branch); err != nil {
 		return err
 	}
 	hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)

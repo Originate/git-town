@@ -82,6 +82,9 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	var emptyResult walkData
 	repoStatusReader := repo.Git.RepoStatus
 	if amend {
+		if !bool(repo.UnvalidatedConfig.NormalConfig.DryRun) && repo.Git.HasMergeInProgress(repo.Backend) {
+			return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.WalkAmendMergeInProgress)
+		}
 		repoStatusReader = repo.Git.RepoStatusWithAllUntrackedFiles
 	}
 	repoStatus, err := repoStatusReader(repo.Backend)
@@ -127,8 +130,8 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	if !hasInitialBranch {
 		return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.CurrentBranchCannotDetermine)
 	}
-	branchesAndTypes := repo.UnvalidatedConfig.UnvalidatedBranchesAndTypes(branchesSnapshot.Branches.LocalBranches().NamesLocalBranches())
 	localBranches := branchesSnapshot.Branches.LocalBranches().NamesLocalBranches()
+	branchesAndTypes := repo.UnvalidatedConfig.UnvalidatedBranchesAndTypes(localBranches)
 	remotes, err := repo.Git.Remotes(repo.Backend)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
@@ -152,13 +155,14 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	if err != nil || exit {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
-	perennialBranchNames := branchesAndTypes.BranchesOfTypes(configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch)
+	validatedBranchesAndTypes := validatedConfig.BranchesAndTypes(localBranches)
+	mainAndPerennialBranches := validatedBranchesAndTypes.BranchesOfTypes(configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch)
 	branchesToWalk := gitdomain.LocalBranchNames{}
 	switch {
 	case all.Enabled():
-		branchesToWalk = localBranches.Remove(perennialBranchNames...)
+		branchesToWalk = localBranches.Remove(mainAndPerennialBranches...)
 	case stack.Enabled():
-		branchesToWalk = validatedConfig.NormalConfig.Lineage.BranchLineageWithoutRoot(initialBranch, perennialBranchNames, validatedConfig.NormalConfig.Order)
+		branchesToWalk = validatedConfig.NormalConfig.Lineage.BranchLineageWithoutRoot(initialBranch, mainAndPerennialBranches, validatedConfig.NormalConfig.Order).Remove(mainAndPerennialBranches...)
 	}
 	branchesInOtherWorktrees := branchesSnapshot.Branches.BranchesInOtherWorktrees()
 	branchesInCurrentWorktree := branchesToWalk.Remove(branchesInOtherWorktrees...)

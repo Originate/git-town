@@ -232,3 +232,122 @@ Feature: amend changes made by a walk command
     And an uncommitted file "file" exists now
     When I run "git diff --cached --name-only"
     Then Git Town prints no output
+
+  Scenario Outline: refuse recovery on the wrong branch after a failed command
+    When I run "git-town walk --all --amend -- sh -c 'if test $(git branch --show-current) = branch-2; then git tag amended-branch-1 branch-1 && git checkout branch-1 && echo keep >> file; exit 1; fi; format'"
+    Then Git Town prints the error:
+      """
+      Error: exit status 1
+      """
+    And the current branch is now "branch-1"
+    When I run "git-town <recovery>"
+    Then Git Town prints the error:
+      """
+      <error> because it is not checked out
+      """
+    And Git Town runs no commands
+    And the current branch is still "branch-1"
+    And file "file" now has content:
+      """
+      content 1
+      new line
+      keep
+      """
+    When I run "git branch --format='%(refname:short)' --list branch-1 --points-at amended-branch-1"
+    Then Git Town prints:
+      """
+      branch-1
+      """
+    Given I ran "git restore file"
+    And I ran "git checkout branch-2"
+    When I run "git-town skip"
+    Then Git Town prints:
+      """
+      Branch walk done.
+      """
+    And the current branch is now "branch-1"
+    When I run "git branch --format='%(refname:short)' --list branch-1 --points-at amended-branch-1"
+    Then Git Town prints:
+      """
+      branch-1
+      """
+
+    Examples:
+      | recovery | error                                          |
+      | continue | cannot amend branch "branch-2"                 |
+      | skip     | cannot skip branch "branch-2"                  |
+      | undo     | cannot undo the amendment on branch "branch-2" |
+
+  Scenario: undo a walk interrupted by a failing amendment
+    Given I ran "git tag original-branch-1 branch-1"
+    And I ran "git tag original-branch-2 branch-2"
+    And I ran "mkdir -p .git/hooks"
+    And an uncommitted file ".git/hooks/pre-commit" with content:
+      """
+      #!/bin/sh
+      test $(git branch --show-current) != branch-2
+      """
+    And local Git setting "core.hooksPath" is ".git/hooks"
+    When I run "git-town walk --all --amend -- sh -c 'format && touch command-created'"
+    Then Git Town prints the error:
+      """
+      Error: exit status 1
+      """
+    And the current branch is now "branch-2"
+    When I run "git branch --format='%(refname:short)' --list branch-1 --points-at original-branch-1"
+    Then Git Town prints no output
+    When I run "git branch --format='%(refname:short)' --list branch-2 --points-at original-branch-2"
+    Then Git Town prints:
+      """
+      branch-2
+      """
+    When I run "git diff --cached --name-status"
+    Then Git Town prints something like:
+      """
+      A\s+command-created\s+M\s+file
+      """
+    Given I ran "git config core.hooksPath .git/nonexistent-hooks"
+    When I run "git-town undo"
+    Then the current branch is now "branch-1"
+    And no uncommitted files exist now
+    When I run "git branch --format='%(refname:short)' --list branch-1 --points-at original-branch-1"
+    Then Git Town prints:
+      """
+      branch-1
+      """
+    When I run "git branch --format='%(refname:short)' --list branch-2 --points-at original-branch-2"
+    Then Git Town prints:
+      """
+      branch-2
+      """
+
+  Scenario: refuse to resume the amendment on a detached HEAD
+    When I run "git-town walk --all --amend false"
+    Then Git Town prints the error:
+      """
+      Error: exit status 1
+      """
+    Given I ran "git checkout --detach"
+    When I run "git-town continue"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      cannot amend branch "branch-1" because it is not checked out
+      """
+    When I run "git-town skip"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      cannot skip branch "branch-1" because it is not checked out
+      """
+    When I run "git-town undo"
+    Then Git Town runs no commands
+    And Git Town prints the error:
+      """
+      cannot undo the amendment on branch "branch-1" because it is not checked out
+      """
+    When I run "git rev-parse --symbolic-full-name HEAD"
+    Then Git Town prints:
+      """
+      HEAD
+      """

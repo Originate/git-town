@@ -43,6 +43,11 @@ type ExecuteArgs struct {
 
 // executes the "skip" command at the given runstate
 func Execute(args ExecuteArgs) error {
+	expectedBranch, err := ValidateAmendmentTarget(args.RunState, args.Git, args.Backend)
+	if err != nil {
+		return err
+	}
+	args.InitialBranch = expectedBranch.GetOr(args.InitialBranch)
 	skipProgram := args.RunState.AbortProgram
 	if args.Park {
 		skipProgram = append(skipProgram, &opcodes.BranchTypeOverrideSet{
@@ -86,6 +91,26 @@ func Execute(args ExecuteArgs) error {
 		PendingCommand:          Some(args.RunState.Command),
 		RunState:                args.RunState,
 	})
+}
+
+// ValidateAmendmentTarget verifies the checkout before skipping an amendment branch.
+func ValidateAmendmentTarget(state runstate.RunState, gitCommands git.Commands, backend subshelldomain.RunnerQuerier) (Option[gitdomain.LocalBranchName], error) {
+	expectedBranch, _ := state.PendingWalkAmendment()
+	branch, hasBranch := expectedBranch.Get()
+	if !hasBranch {
+		return expectedBranch, nil
+	}
+	currentBranch, err := gitCommands.CurrentBranchFromHEAD(backend)
+	if err != nil {
+		return expectedBranch, err
+	}
+	if !currentBranch.EqualSome(branch) {
+		return expectedBranch, fmt.Errorf(messages.SkipWalkAmendBranchNotCheckedOut, branch)
+	}
+	if gitCommands.HasMergeInProgress(backend) {
+		return expectedBranch, errors.New(messages.WalkAmendMergeInProgress)
+	}
+	return expectedBranch, nil
 }
 
 // removes the remaining opcodes for the current branch from the given program

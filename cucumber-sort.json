@@ -77,6 +77,8 @@
     "features/sync/stack/rebase_sync_strategy/commit_amended/independent_changes.feature",
     "features/sync/stack/rebase_sync_strategy/sibling_shipped/conflicting_changes.feature",
     "features/walk/all/no_args.feature",
+    "features/walk/amend/merge_in_progress.feature",
+    "features/walk/amend/new_perennial.feature",
     "features/walk/amend/submodule.feature",
     "features/walk/amend/with_command.feature",
     "features/walk/failing_script/failing_script.feature",

@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/messages"
+	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	"github.com/git-town/git-town/v24/internal/vm/shared"
 )
 
@@ -19,7 +21,7 @@ func (self *ValidateCleanWorktreeForAmend) Run(args shared.RunArgs) error {
 	if args.Config.Value.NormalConfig.DryRun {
 		return nil
 	}
-	if err := validateWalkAmendBranch(args, self.Branch); err != nil {
+	if err := ValidateWalkAmendBranch(args.Git, args.Backend, self.Branch); err != nil {
 		return err
 	}
 	hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)
@@ -32,13 +34,17 @@ func (self *ValidateCleanWorktreeForAmend) Run(args shared.RunArgs) error {
 	return nil
 }
 
-func validateWalkAmendBranch(args shared.RunArgs, branch gitdomain.LocalBranchName) error {
-	currentBranch, err := args.Git.CurrentBranchFromHEAD(args.Backend)
+// ValidateWalkAmendBranch checks the actual checkout before operating on an amendment branch.
+func ValidateWalkAmendBranch(gitCommands git.Commands, backend subshelldomain.RunnerQuerier, branch gitdomain.LocalBranchName) error {
+	currentBranch, err := gitCommands.CurrentBranchFromHEAD(backend)
 	if err != nil {
 		return err
 	}
 	if !currentBranch.EqualSome(branch) {
 		return fmt.Errorf(messages.WalkAmendBranchNotCheckedOut, branch)
+	}
+	if gitCommands.HasMergeInProgress(backend) {
+		return errors.New(messages.WalkAmendMergeInProgress)
 	}
 	return nil
 }

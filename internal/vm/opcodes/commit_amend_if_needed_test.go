@@ -16,6 +16,30 @@ import (
 func TestCommitAmendIfNeeded(t *testing.T) {
 	t.Parallel()
 
+	t.Run("clean merge in progress", func(t *testing.T) {
+		t.Parallel()
+		repo := testruntime.Create(t)
+		repo.MustRun("git", "checkout", "-b", "source")
+		repo.MustRun("git", "commit", "--allow-empty", "-m", "source")
+		repo.MustRun("git", "checkout", "initial")
+		repo.MustRun("git", "commit", "--allow-empty", "-m", "original")
+		repo.MustRun("git", "merge", "--no-ff", "--no-commit", "source")
+		originalTip := repo.MustQuery("git", "rev-parse", "HEAD")
+		mergeHead := repo.MustQuery("git", "rev-parse", "MERGE_HEAD")
+		must.Eq(t, "", repo.MustQuery("git", "status", "--porcelain"))
+		args := shared.RunArgs{ //exhaustruct:ignore
+			Backend:  repo,
+			Config:   NewMutable(new(config.ValidatedConfig)),
+			Frontend: repo,
+			Git:      *repo.Git,
+		}
+
+		err := (&opcodes.CommitAmendIfNeeded{Branch: "initial"}).Run(args)
+		must.ErrorContains(t, err, "cannot amend during a merge")
+		must.Eq(t, originalTip, repo.MustQuery("git", "rev-parse", "HEAD"))
+		must.Eq(t, mergeHead, repo.MustQuery("git", "rev-parse", "MERGE_HEAD"))
+	})
+
 	t.Run("clean working tree", func(t *testing.T) {
 		t.Parallel()
 		repo := testruntime.Create(t)

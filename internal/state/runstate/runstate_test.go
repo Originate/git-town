@@ -159,3 +159,78 @@ func TestRunState(t *testing.T) {
 		must.Eq(t, runState, &newRunState)
 	})
 }
+
+func TestPendingWalkAmendment(t *testing.T) {
+	t.Parallel()
+	for _, testCase := range []struct {
+		name           string
+		program        program.Program
+		expectedBranch Option[gitdomain.LocalBranchName]
+		commandStarted bool
+	}{
+		{
+			name: "failed command before amendment",
+			program: program.Program{
+				&opcodes.ExecuteShellCommand{Executable: "format", Args: []string{}},
+				&opcodes.CommitAmendIfNeeded{Branch: "current"},
+				&opcodes.ProgramEndOfBranch{},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+			expectedBranch: Some(gitdomain.LocalBranchName("current")),
+			commandStarted: true,
+		},
+		{
+			name: "failed worktree validation before command",
+			program: program.Program{
+				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: false, Branch: "current"},
+				&opcodes.ExecuteShellCommand{Executable: "format", Args: []string{}},
+				&opcodes.CommitAmendIfNeeded{Branch: "current"},
+			},
+			expectedBranch: Some(gitdomain.LocalBranchName("current")),
+			commandStarted: false,
+		},
+		{
+			name: "failed validation before first checkout",
+			program: program.Program{
+				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: true, Branch: "initial"},
+				&opcodes.CheckoutIfNeeded{Branch: "next"},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+			expectedBranch: None[gitdomain.LocalBranchName](),
+			commandStarted: false,
+		},
+		{
+			name: "ordinary walk",
+			program: program.Program{
+				&opcodes.ExecuteShellCommand{Executable: "check", Args: []string{}},
+				&opcodes.ProgramEndOfBranch{},
+			},
+			expectedBranch: None[gitdomain.LocalBranchName](),
+			commandStarted: false,
+		},
+		{
+			name: "amendment exists only in the next branch segment",
+			program: program.Program{
+				&opcodes.ProgramEndOfBranch{},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+			expectedBranch: None[gitdomain.LocalBranchName](),
+			commandStarted: false,
+		},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+			state := runstate.EmptyRunState()
+			state.Command = "walk"
+			state.RunProgram = testCase.program
+			encoded, err := json.Marshal(state)
+			must.NoError(t, err)
+			must.NoError(t, json.Unmarshal(encoded, &state))
+
+			branch, commandStarted := state.PendingWalkAmendment()
+			must.Eq(t, testCase.expectedBranch, branch)
+			must.Eq(t, testCase.commandStarted, commandStarted)
+			must.Eq(t, testCase.program, state.RunProgram)
+		})
+	}
+}
