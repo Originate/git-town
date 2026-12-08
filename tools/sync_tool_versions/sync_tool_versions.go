@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"os"
 	"path/filepath"
 	"slices"
@@ -60,25 +61,38 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	asserts.NoError(filepath.WalkDir(".", func(path string, entry os.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		entryName := entry.Name()
-		if slices.Contains(skipDirs, entryName) {
-			return filepath.SkipDir
-		}
-		if entryName != "Makefile" || path == "Makefile" {
-			return nil
-		}
-		info := asserts.NoError1(entry.Info())
+	for path := range makefilesToUpdate(".") {
+		info := asserts.NoError1(os.Stat(path))
 		rawContent := asserts.NoError1(os.ReadFile(path))
 		newContent, modified := replaceDeclarations(string(rawContent), rtaDeclaration, tridentDeclaration)
-		if !modified {
-			return nil
+		if modified {
+			asserts.NoError(os.WriteFile(path, []byte(newContent), info.Mode()))
 		}
-		return os.WriteFile(path, []byte(newContent), info.Mode())
-	}))
+	}
+}
+
+// makefilesToUpdate emits the paths of all Makefiles in the given directory and its subdirectories,
+// except the Makefile in the given directory itself, which contains the canonical declarations.
+func makefilesToUpdate(rootDir string) iter.Seq[string] {
+	rootMakefile := filepath.Join(rootDir, "Makefile")
+	return func(yield func(string) bool) {
+		asserts.NoError(filepath.WalkDir(rootDir, func(path string, entry os.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			entryName := entry.Name()
+			if entry.IsDir() && slices.Contains(skipDirs, entryName) {
+				return filepath.SkipDir
+			}
+			if entryName != "Makefile" || path == rootMakefile {
+				return nil
+			}
+			if !yield(path) {
+				return filepath.SkipAll
+			}
+			return nil
+		}))
+	}
 }
 
 // readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.

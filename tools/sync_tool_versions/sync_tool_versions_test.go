@@ -53,6 +53,69 @@ TRIDENT_VERSION = 0.2.0
 	})
 }
 
+func TestMakefilesToUpdate(t *testing.T) {
+	t.Parallel()
+
+	t.Run("emits all Makefiles except the root one and those in skipped directories", func(t *testing.T) {
+		t.Parallel()
+		rootDir := t.TempDir()
+		for _, relativePath := range []string{
+			"Makefile",
+			"alpha/Makefile",
+			"alpha/beta/Makefile",
+			"alpha/other.txt",
+			"gamma/Makefile.old",
+			"node_modules/package/Makefile",
+			"vendor/Makefile",
+			".git/Makefile",
+		} {
+			path := filepath.Join(rootDir, relativePath)
+			asserts.NoError(os.MkdirAll(filepath.Dir(path), 0o700))
+			asserts.NoError(os.WriteFile(path, []byte{}, 0o600))
+		}
+		have := []string{}
+		for path := range makefilesToUpdate(rootDir) {
+			have = append(have, path)
+		}
+		want := []string{
+			filepath.Join(rootDir, "alpha", "Makefile"),
+			filepath.Join(rootDir, "alpha", "beta", "Makefile"),
+		}
+		must.Eq(t, want, have)
+	})
+
+	t.Run("stops when the consumer stops", func(t *testing.T) {
+		t.Parallel()
+		rootDir := t.TempDir()
+		for _, relativePath := range []string{"alpha/Makefile", "beta/Makefile"} {
+			path := filepath.Join(rootDir, relativePath)
+			asserts.NoError(os.MkdirAll(filepath.Dir(path), 0o700))
+			asserts.NoError(os.WriteFile(path, []byte{}, 0o600))
+		}
+		have := []string{}
+		for path := range makefilesToUpdate(rootDir) {
+			have = append(have, path)
+			break
+		}
+		want := []string{filepath.Join(rootDir, "alpha", "Makefile")}
+		must.Eq(t, want, have)
+	})
+
+	t.Run("directory does not exist", func(t *testing.T) {
+		t.Parallel()
+		rootDir := filepath.Join(t.TempDir(), "missing")
+		defer func() {
+			panicValue := recover()
+			panicErr, isErr := panicValue.(error)
+			must.True(t, isErr)
+			must.ErrorIs(t, panicErr, os.ErrNotExist)
+		}()
+		for range makefilesToUpdate(rootDir) {
+			t.Fatal("should not emit any paths")
+		}
+	})
+}
+
 func TestReadCanonicalDeclarations(t *testing.T) {
 	t.Parallel()
 
