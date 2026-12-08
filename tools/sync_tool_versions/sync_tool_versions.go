@@ -32,16 +32,16 @@ func findDeclarations(content string) (RtaLine, TridentLine) {
 	var rtaLine RtaLine
 	var tridentLine TridentLine
 	for line := range strings.SplitSeq(content, "\n") {
-		if rtaLine != "" && tridentLine != "" {
-			goto FoundBoth
-		}
 		if strings.HasPrefix(line, rtaDeclarationPrefix) {
 			rtaLine = RtaLine(line)
-			continue
+			goto CheckDone
 		}
 		if strings.HasPrefix(line, tridentDeclarationPrefix) {
 			tridentLine = TridentLine(line)
-			continue
+		}
+	CheckDone:
+		if rtaLine != "" && tridentLine != "" {
+			goto FoundBoth
 		}
 	}
 	if rtaLine == "" {
