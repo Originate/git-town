@@ -59,19 +59,43 @@ TRIDENT_VERSION = 0.2.0
 
 func TestReadCanonicalDeclarations(t *testing.T) {
 	t.Parallel()
-	tempDir := t.TempDir()
-	mainMakefilePath := filepath.Join(tempDir, "Makefile")
-	makefileContents := `
+
+	t.Run("all variables declared", func(t *testing.T) {
+		t.Parallel()
+		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
+		makefileContents := `
 RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
 `[1:]
-	asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-	have := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
-	want := map[VariableName]string{
-		"RTA_VERSION":     "RTA_VERSION = 1.2.3",
-		"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
-	}
-	must.MapEq(t, want, have)
+		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
+		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
+		must.NoError(t, err)
+		want := map[VariableName]string{
+			"RTA_VERSION":     "RTA_VERSION = 1.2.3",
+			"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
+		}
+		must.MapEq(t, want, have)
+	})
+
+	t.Run("some variables not declared", func(t *testing.T) {
+		t.Parallel()
+		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
+		makefileContents := `
+TRIDENT_VERSION = 0.2.1
+`[1:]
+		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
+		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION", "OTHER_VERSION"})
+		must.EqError(t, err, mainMakefilePath+" does not declare these variables: RTA_VERSION, OTHER_VERSION")
+		must.Nil(t, have)
+	})
+
+	t.Run("Makefile does not exist", func(t *testing.T) {
+		t.Parallel()
+		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
+		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION"})
+		must.ErrorIs(t, err, os.ErrNotExist)
+		must.Nil(t, have)
+	})
 }
 
 func TestReplaceDeclarations(t *testing.T) {

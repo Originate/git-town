@@ -42,14 +42,10 @@ func findDeclarations(content string, variables []VariableName) map[VariableName
 }
 
 func main() {
-	canonicalLines := readCanonicalDeclarations("Makefile", versionVariables)
-	for _, variable := range versionVariables {
-		if _, hasDeclaration := canonicalLines[variable]; !hasDeclaration {
-			fmt.Printf("No %s declaration found in Makefile\n", variable)
-		}
-	}
-	if len(canonicalLines) == 0 {
-		return
+	canonicalLines, err := readCanonicalDeclarations("Makefile", versionVariables)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	asserts.NoError(filepath.WalkDir(".", func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -72,12 +68,23 @@ func main() {
 	}))
 }
 
-// readCanonicalDeclarations provides, for each of the given variables,
-// the first line in the given Makefile that declares it.
-// Variables without a declaration are not contained in the result.
-func readCanonicalDeclarations(path string, variables []VariableName) map[VariableName]string {
-	content := asserts.NoError1(os.ReadFile(path))
-	return findDeclarations(string(content), variables)
+// readCanonicalDeclarations provides the content of each of the given variables in the given Makefile.
+func readCanonicalDeclarations(path string, variables []VariableName) (map[VariableName]string, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("cannot read %s: %w", path, err)
+	}
+	declarations := findDeclarations(string(content), variables)
+	missingVariables := []string{}
+	for _, variable := range variables {
+		if _, hasDeclaration := declarations[variable]; !hasDeclaration {
+			missingVariables = append(missingVariables, string(variable))
+		}
+	}
+	if len(missingVariables) > 0 {
+		return nil, fmt.Errorf("%s does not declare these variables: %s", path, strings.Join(missingVariables, ", "))
+	}
+	return declarations, nil
 }
 
 // replaceDeclarations provides the given content with all declarations
