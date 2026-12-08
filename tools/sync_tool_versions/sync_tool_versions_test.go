@@ -17,25 +17,23 @@ func TestFindDeclarations(t *testing.T) {
 		give := `
 RTA_VERSION_OLD = 0.0.1
 RTA_VERSION = 1.2.3
+TRIDENT_VERSION_OLD = 0.0.1
+TRIDENT_VERSION = 0.1.0
 `[1:]
-		have := findDeclarations(give, []VariableName{"RTA_VERSION"})
-		want := map[VariableName]string{
-			"RTA_VERSION": "RTA_VERSION = 1.2.3",
-		}
-		must.MapEq(t, want, have)
+		haveRta, haveTrident := findDeclarations(give)
+		must.EqOp(t, "RTA_VERSION = 1.2.3", haveRta)
+		must.EqOp(t, "TRIDENT_VERSION = 0.1.0", haveTrident)
 	})
 
-	t.Run("omits variables without declaration", func(t *testing.T) {
+	t.Run("returns empty strings for variables without declaration", func(t *testing.T) {
 		t.Parallel()
 		give := `
 RTA_VERSION = 1.2.3
 OTHER = ok
 `[1:]
-		have := findDeclarations(give, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
-		want := map[VariableName]string{
-			"RTA_VERSION": "RTA_VERSION = 1.2.3",
-		}
-		must.MapEq(t, want, have)
+		haveRta, haveTrident := findDeclarations(give)
+		must.EqOp(t, "RTA_VERSION = 1.2.3", haveRta)
+		must.EqOp(t, "", haveTrident)
 	})
 
 	t.Run("returns the first declaration of each variable", func(t *testing.T) {
@@ -48,12 +46,9 @@ OTHER = ok
 RTA_VERSION = 4.5.6  # second declaration
 TRIDENT_VERSION = 0.2.0
 `[1:]
-		have := findDeclarations(give, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
-		want := map[VariableName]string{
-			"RTA_VERSION":     "RTA_VERSION = 1.2.3  # first declaration",
-			"TRIDENT_VERSION": "TRIDENT_VERSION = 0.1.0",
-		}
-		must.MapEq(t, want, have)
+		haveRta, haveTrident := findDeclarations(give)
+		must.EqOp(t, "RTA_VERSION = 1.2.3  # first declaration", haveRta)
+		must.EqOp(t, "TRIDENT_VERSION = 0.1.0", haveTrident)
 	})
 }
 
@@ -68,43 +63,27 @@ RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
 `[1:]
 		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
+		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
 		must.NoError(t, err)
-		want := map[VariableName]string{
-			"RTA_VERSION":     "RTA_VERSION = 1.2.3",
-			"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
-		}
-		must.MapEq(t, want, have)
-	})
-
-	t.Run("some variables not declared", func(t *testing.T) {
-		t.Parallel()
-		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		makefileContents := `
-TRIDENT_VERSION = 0.2.1
-`[1:]
-		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION", "OTHER_VERSION"})
-		must.EqError(t, err, mainMakefilePath+" does not declare these variables: RTA_VERSION, OTHER_VERSION")
-		must.Nil(t, have)
+		must.EqOp(t, "RTA_VERSION = 1.2.3", haveRta)
+		must.EqOp(t, "TRIDENT_VERSION = 0.2.1", haveTrident)
 	})
 
 	t.Run("Makefile does not exist", func(t *testing.T) {
 		t.Parallel()
 		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		have, err := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION"})
+		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
 		must.ErrorIs(t, err, os.ErrNotExist)
-		must.Nil(t, have)
+		must.EqOp(t, "", haveRta)
+		must.EqOp(t, "", haveTrident)
 	})
 }
 
 func TestReplaceDeclarations(t *testing.T) {
 	t.Parallel()
 
-	canonicalLines := map[VariableName]string{
-		"RTA_VERSION":     "RTA_VERSION = 1.2.3",
-		"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
-	}
+	rtaDeclaration := "RTA_VERSION = 1.2.3"
+	tridentDeclaration := "TRIDENT_VERSION = 0.2.1"
 
 	t.Run("does not add missing declarations", func(t *testing.T) {
 		t.Parallel()
@@ -112,7 +91,7 @@ func TestReplaceDeclarations(t *testing.T) {
 RTA_VERSION = 9.9.9
 TAIL=x
 `[1:]
-		have, modified := replaceDeclarations(give, canonicalLines)
+		have, modified := replaceDeclarations(give, rtaDeclaration, tridentDeclaration)
 		want := `
 RTA_VERSION = 1.2.3
 TAIL=x
@@ -129,7 +108,7 @@ RTA_VERSION = 9.9.9
 TRIDENT_VERSION = 0.0.1
 TAIL=x
 `[1:]
-		have, modified := replaceDeclarations(give, canonicalLines)
+		have, modified := replaceDeclarations(give, rtaDeclaration, tridentDeclaration)
 		want := `
 HEADER = ok
 RTA_VERSION = 1.2.3
@@ -146,7 +125,7 @@ TAIL=x
 RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.0.1
 `[1:]
-		have, modified := replaceDeclarations(give, canonicalLines)
+		have, modified := replaceDeclarations(give, rtaDeclaration, tridentDeclaration)
 		want := `
 RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
@@ -163,7 +142,7 @@ RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
 TAIL=x
 `[1:]
-		have, modified := replaceDeclarations(give, canonicalLines)
+		have, modified := replaceDeclarations(give, rtaDeclaration, tridentDeclaration)
 		must.False(t, modified)
 		must.EqOp(t, give, have)
 	})

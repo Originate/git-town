@@ -14,7 +14,10 @@ import (
 var skipDirs = []string{".git", "node_modules", "vendor"}
 
 // the version variables to synchronize across all Makefiles
-var versionVariables = []VariableName{"RTA_VERSION", "TRIDENT_VERSION"}
+const (
+	rtaVersion     VariableName = "RTA_VERSION"
+	tridentVersion VariableName = "TRIDENT_VERSION"
+)
 
 // VariableName is the name of a variable declared in a Makefile.
 type VariableName string
@@ -24,25 +27,24 @@ func (self VariableName) declarationPrefix() string {
 	return string(self) + " = "
 }
 
-// findDeclarations provides, for each of the given variables,
-// the first line in the given content that declares it.
-func findDeclarations(content string, variables []VariableName) map[VariableName]string {
-	result := make(map[VariableName]string, len(variables))
+// findDeclarations provides the first lines in the given content
+// that declare the RTA_VERSION and TRIDENT_VERSION variables.
+func findDeclarations(content string) (string, string) {
+	rtaDeclaration := ""
+	tridentDeclaration := ""
 	for line := range strings.SplitSeq(content, "\n") {
-		for _, variable := range variables {
-			if _, alreadyFound := result[variable]; alreadyFound {
-				continue
-			}
-			if strings.HasPrefix(line, variable.declarationPrefix()) {
-				result[variable] = line
-			}
+		if rtaDeclaration == "" && strings.HasPrefix(line, rtaVersion.declarationPrefix()) {
+			rtaDeclaration = line
+		}
+		if tridentDeclaration == "" && strings.HasPrefix(line, tridentVersion.declarationPrefix()) {
+			tridentDeclaration = line
 		}
 	}
-	return result
+	return rtaDeclaration, tridentDeclaration
 }
 
 func main() {
-	canonicalLines, err := readCanonicalDeclarations("Makefile", versionVariables)
+	rtaDeclaration, tridentDeclaration, err := readCanonicalDeclarations("Makefile")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -60,7 +62,7 @@ func main() {
 		}
 		info := asserts.NoError1(entry.Info())
 		rawContent := asserts.NoError1(os.ReadFile(path))
-		newContent, modified := replaceDeclarations(string(rawContent), canonicalLines)
+		newContent, modified := replaceDeclarations(string(rawContent), rtaDeclaration, tridentDeclaration)
 		if !modified {
 			return nil
 		}
@@ -68,40 +70,32 @@ func main() {
 	}))
 }
 
-// readCanonicalDeclarations provides the content of each of the given variables in the given Makefile.
-func readCanonicalDeclarations(path string, variables []VariableName) (map[VariableName]string, error) {
+// readCanonicalDeclarations provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
+func readCanonicalDeclarations(path string) (string, string, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("cannot read %s: %w", path, err)
+		return "", "", fmt.Errorf("cannot read %s: %w", path, err)
 	}
-	declarations := findDeclarations(string(content), variables)
-	missingVariables := []string{}
-	for _, variable := range variables {
-		if _, hasDeclaration := declarations[variable]; !hasDeclaration {
-			missingVariables = append(missingVariables, string(variable))
-		}
-	}
-	if len(missingVariables) > 0 {
-		return nil, fmt.Errorf("%s does not declare these variables: %s", path, strings.Join(missingVariables, ", "))
-	}
-	return declarations, nil
+	rtaDeclaration, tridentDeclaration := findDeclarations(string(content))
+	return rtaDeclaration, tridentDeclaration, nil
 }
 
 // replaceDeclarations provides the given content with all declarations
-// of the given variables replaced with their canonical lines.
-func replaceDeclarations(content string, canonicalLines map[VariableName]string) (string, bool) {
+// of the RTA_VERSION and TRIDENT_VERSION variables replaced with the given canonical lines.
+func replaceDeclarations(content, rtaDeclaration, tridentDeclaration string) (string, bool) {
 	lines := strings.Split(content, "\n")
 	modified := false
 	for lineIndex, line := range lines {
-		for variable, canonicalLine := range canonicalLines {
-			if !strings.HasPrefix(line, variable.declarationPrefix()) {
-				continue
-			}
-			if line != canonicalLine {
-				lines[lineIndex] = canonicalLine
-				modified = true
-			}
-			break
+		canonicalLine := line
+		switch {
+		case strings.HasPrefix(line, rtaVersion.declarationPrefix()):
+			canonicalLine = rtaDeclaration
+		case strings.HasPrefix(line, tridentVersion.declarationPrefix()):
+			canonicalLine = tridentDeclaration
+		}
+		if line != canonicalLine {
+			lines[lineIndex] = canonicalLine
+			modified = true
 		}
 	}
 	if !modified {
