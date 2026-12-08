@@ -19,6 +19,12 @@ const (
 	tridentVersion VariableName = "TRIDENT_VERSION"
 )
 
+// RtaVersion is a line in a Makefile that declares the RTA_VERSION variable.
+type RtaVersion string
+
+// TridentVersion is a line in a Makefile that declares the TRIDENT_VERSION variable.
+type TridentVersion string
+
 // VariableName is the name of a variable declared in a Makefile.
 type VariableName string
 
@@ -29,18 +35,24 @@ func (self VariableName) declarationPrefix() string {
 
 // findDeclarations provides the first lines in the given content
 // that declare the RTA_VERSION and TRIDENT_VERSION variables.
-func findDeclarations(content string) (string, string) {
-	rtaDeclaration := ""
-	tridentDeclaration := ""
+func findDeclarations(content string) (RtaVersion, TridentVersion, error) {
+	var rtaDeclaration RtaVersion
+	var tridentDeclaration TridentVersion
 	for line := range strings.SplitSeq(content, "\n") {
 		if rtaDeclaration == "" && strings.HasPrefix(line, rtaVersion.declarationPrefix()) {
-			rtaDeclaration = line
+			rtaDeclaration = RtaVersion(line)
 		}
 		if tridentDeclaration == "" && strings.HasPrefix(line, tridentVersion.declarationPrefix()) {
-			tridentDeclaration = line
+			tridentDeclaration = TridentVersion(line)
 		}
 	}
-	return rtaDeclaration, tridentDeclaration
+	if rtaDeclaration == "" {
+		return rtaDeclaration, tridentDeclaration, fmt.Errorf("no RTA_VERSION declaration found in %s", content)
+	}
+	if tridentDeclaration == "" {
+		return rtaDeclaration, tridentDeclaration, fmt.Errorf("no TRIDENT_VERSION declaration found in %s", content)
+	}
+	return rtaDeclaration, tridentDeclaration, nil
 }
 
 func main() {
@@ -71,27 +83,26 @@ func main() {
 }
 
 // readCanonicalDeclarations provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
-func readCanonicalDeclarations(path string) (string, string, error) {
+func readCanonicalDeclarations(path string) (RtaVersion, TridentVersion, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
 		return "", "", fmt.Errorf("cannot read %s: %w", path, err)
 	}
-	rtaDeclaration, tridentDeclaration := findDeclarations(string(content))
-	return rtaDeclaration, tridentDeclaration, nil
+	return findDeclarations(string(content))
 }
 
 // replaceDeclarations provides the given content with all declarations
 // of the RTA_VERSION and TRIDENT_VERSION variables replaced with the given canonical lines.
-func replaceDeclarations(content, rtaDeclaration, tridentDeclaration string) (string, bool) {
+func replaceDeclarations(content string, rtaDeclaration RtaVersion, tridentDeclaration TridentVersion) (string, bool) {
 	lines := strings.Split(content, "\n")
 	modified := false
 	for lineIndex, line := range lines {
 		canonicalLine := line
 		switch {
 		case strings.HasPrefix(line, rtaVersion.declarationPrefix()):
-			canonicalLine = rtaDeclaration
+			canonicalLine = string(rtaDeclaration)
 		case strings.HasPrefix(line, tridentVersion.declarationPrefix()):
-			canonicalLine = tridentDeclaration
+			canonicalLine = string(tridentDeclaration)
 		}
 		if line != canonicalLine {
 			lines[lineIndex] = canonicalLine
