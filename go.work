@@ -15,7 +15,7 @@ use (
 	./tools/optioncompare_in_tests
 	./tools/print_config_exhaustive
 	./tools/stats_release
-	./tools/sync_rta_version
+	./tools/sync_tool_versions
 	./tools/tests_sorted
 	./tools/use_equal
 )
