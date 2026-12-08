@@ -39,7 +39,7 @@ func TestWalkGoFiles(t *testing.T) {
 	t.Run("does not descend into the vendor folder", func(t *testing.T) {
 		skipIfRoot(t)
 		createFiles(t, "main.go", "vendor/foo/foo.go")
-		// make a subfolder of the vendor folder unreadable: descending into it would cause an error
+		// make a subfolder of the vendor folder inaccessible by removing all its permissions: descending into it would cause an error
 		vendorSubDir := filepath.Join(".", "vendor", "foo")
 		must.NoError(t, os.Chmod(vendorSubDir, 0o000))
 		t.Cleanup(func() {
