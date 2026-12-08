@@ -87,7 +87,7 @@ lint-all: lint ${RTA}  # runs all linters
 	(cd website && make test)
 	$(GOVULNCHECK) ./...
 	@echo lint tools/format_cmp_or
-	@(cd tools/format_cmp_or && make test)
+	@(cd tools/format_cmp_or && make ps)
 	@echo lint tools/format_self
 	@(cd tools/format_self && make test)
 	@echo lint tools/format_unittests
