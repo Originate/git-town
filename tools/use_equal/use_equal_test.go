@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/shoenig/test/must"
@@ -40,6 +41,7 @@ func TestShouldSkipPath(t *testing.T) {
 func TestWalkGoFiles(t *testing.T) {
 	t.Run("does not descend into the vendor folder", func(t *testing.T) {
 		skipIfRoot(t)
+		skipIfWindows(t)
 		createFiles(t, "main.go", "vendor/foo/foo.go")
 		// make the vendor folder inaccessible by removing all its permissions: descending into it would cause an error
 		vendorDir := filepath.Join(".", "vendor")
@@ -100,6 +102,7 @@ func TestWalkGoFiles(t *testing.T) {
 
 	t.Run("returns errors encountered while walking", func(t *testing.T) {
 		skipIfRoot(t)
+		skipIfWindows(t)
 		createFiles(t, "main.go", "internal/foo.go")
 		internalDir := filepath.Join(".", "internal")
 		must.NoError(t, os.Chmod(internalDir, 0o000))
@@ -128,5 +131,13 @@ func skipIfRoot(t *testing.T) {
 	t.Helper()
 	if os.Geteuid() == 0 {
 		t.Skip("running as root ignores file permissions")
+	}
+}
+
+// skips the given test if it runs on Windows, because Windows ignores file permissions
+func skipIfWindows(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("running on Windows ignores file permissions")
 	}
 }

@@ -71,7 +71,8 @@ func main() {
 // indicates whether a given path should be skipped
 func shouldSkipPath(path string) bool {
 	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	return strings.HasPrefix(cleanedPath, "vendor") || strings.HasPrefix(cleanedPath, ".rumdl_cache") || strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator))
+	firstSegment, _, _ := strings.Cut(cleanedPath, string(filepath.Separator))
+	return strings.HasPrefix(firstSegment, "vendor") || strings.HasPrefix(firstSegment, ".rumdl_cache") || strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator))
 }
 
 // calls the given function for each Go file in the current directory and its subdirectories that should be linted
