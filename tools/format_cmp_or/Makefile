@@ -19,4 +19,4 @@ ps: unit
 unit:  # runs only the unit tests
 	go test ./...
 
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := ps
