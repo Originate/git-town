@@ -116,8 +116,6 @@ ps-all: ps ${RTA}  # runs all linters
 	@(cd tools/sync_tool_versions && make ps)
 	@echo lint tools/tests_sorted
 	@(cd tools/tests_sorted && make ps)
-	@echo lint tools/tests_sorted
-	@(cd tools/tests_sorted && make ps)
 	@echo lint tools/use_equal
 	@(cd tools/use_equal && make ps)
 
