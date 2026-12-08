@@ -3,7 +3,7 @@
   "actions": [
     {
       "type": "test-all",
-      "run": "make test-go"
+      "run": "make ps"
     },
 
     {
