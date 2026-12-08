@@ -43,7 +43,6 @@ func TestShouldSkipPath(t *testing.T) {
 
 //nolint:paralleltest // changes the current working directory
 func TestWalkGoFiles(t *testing.T) {
-
 	t.Run("does not descend into the pkg/equal folder", func(t *testing.T) {
 		skipIfRoot(t)
 		skipIfWindows(t)
