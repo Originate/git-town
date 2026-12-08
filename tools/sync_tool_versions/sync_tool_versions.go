@@ -57,8 +57,8 @@ FoundBoth:
 func main() {
 	rtaDeclaration, tridentDeclaration := readVersions("Makefile")
 	for path := range makefilesToUpdate(".") {
-		rawContent := asserts.NoError1(os.ReadFile(path))
-		newContent, modified := replaceDeclarations(string(rawContent), rtaDeclaration, tridentDeclaration)
+		oldContent := asserts.NoError1(os.ReadFile(path))
+		newContent, modified := replaceDeclarations(string(oldContent), rtaDeclaration, tridentDeclaration)
 		if modified {
 			info := asserts.NoError1(os.Stat(path))
 			asserts.NoError(os.WriteFile(path, []byte(newContent), info.Mode()))
