@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -85,14 +86,14 @@ func shouldSkipPath(path string) bool {
 
 // calls the given function for each Go file in the current directory and its subdirectories that should be linted
 func walkGoFiles(handleFile func(path string)) error {
-	return filepath.Walk(".", func(path string, fileInfo os.FileInfo, err error) error {
+	return filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if shouldSkipPath(path) {
 			return filepath.SkipDir
 		}
-		if fileInfo.IsDir() || !strings.HasSuffix(path, ".go") {
+		if dirEntry.IsDir() || !strings.HasSuffix(path, ".go") {
 			return nil
 		}
 		handleFile(path)
