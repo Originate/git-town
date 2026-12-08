@@ -36,8 +36,36 @@ func TestShouldSkipPath(t *testing.T) {
 
 //nolint:paralleltest // changes the current working directory
 func TestWalkGoFiles(t *testing.T) {
+	t.Run("does not descend into the vendor folder", func(t *testing.T) {
+		skipIfRoot(t)
+		createFiles(t, "main.go", "vendor/foo/foo.go")
+		// make a subfolder of the vendor folder unreadable: descending into it would cause an error
+		vendorSubDir := filepath.Join(".", "vendor", "foo")
+		must.NoError(t, os.Chmod(vendorSubDir, 0o000))
+		t.Cleanup(func() {
+			_ = os.Chmod(vendorSubDir, 0o755)
+		})
+		have := []string{}
+		err := walkGoFiles(func(path string) {
+			have = append(have, filepath.ToSlash(path))
+		})
+		must.NoError(t, err)
+		must.Eq(t, []string{"main.go"}, have)
+	})
+
+	t.Run("empty directory", func(t *testing.T) {
+		createFiles(t)
+		have := []string{}
+		err := walkGoFiles(func(path string) {
+			have = append(have, path)
+		})
+		must.NoError(t, err)
+		must.SliceEmpty(t, have)
+	})
+
 	t.Run("lints Go files and skips the vendor and pkg/equal folders", func(t *testing.T) {
-		createFiles(t,
+		createFiles(
+			t,
 			"main.go",
 			"README.md",
 			"internal/one.go",
@@ -65,23 +93,6 @@ func TestWalkGoFiles(t *testing.T) {
 		must.Eq(t, want, have)
 	})
 
-	t.Run("does not descend into the vendor folder", func(t *testing.T) {
-		skipIfRoot(t)
-		createFiles(t, "main.go", "vendor/foo/foo.go")
-		// make a subfolder of the vendor folder unreadable: descending into it would cause an error
-		vendorSubDir := filepath.Join(".", "vendor", "foo")
-		must.NoError(t, os.Chmod(vendorSubDir, 0o000))
-		t.Cleanup(func() {
-			_ = os.Chmod(vendorSubDir, 0o755)
-		})
-		have := []string{}
-		err := walkGoFiles(func(path string) {
-			have = append(have, filepath.ToSlash(path))
-		})
-		must.NoError(t, err)
-		must.Eq(t, []string{"main.go"}, have)
-	})
-
 	t.Run("returns errors encountered while walking", func(t *testing.T) {
 		skipIfRoot(t)
 		createFiles(t, "main.go", "internal/foo.go")
@@ -92,16 +103,6 @@ func TestWalkGoFiles(t *testing.T) {
 		})
 		err := walkGoFiles(func(string) {})
 		must.Error(t, err)
-	})
-
-	t.Run("empty directory", func(t *testing.T) {
-		createFiles(t)
-		have := []string{}
-		err := walkGoFiles(func(path string) {
-			have = append(have, path)
-		})
-		must.NoError(t, err)
-		must.SliceEmpty(t, have)
 	})
 }
 
