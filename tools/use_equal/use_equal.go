@@ -62,13 +62,9 @@ func lintFile(filePath string) error {
 }
 
 func main() {
-	err := walkGoFiles(func(path string) {
-		if err := lintFile(path); err != nil {
-			fmt.Fprintf(os.Stderr, "Error linting file %s: %v\n", path, err)
-		}
-	})
-	if err != nil {
+	if err := walkGoFiles(lintFile); err != nil {
 		fmt.Fprintf(os.Stderr, "Error walking current directory: %v\n", err)
+		os.Exit(1)
 	}
 }
 
@@ -79,7 +75,7 @@ func shouldSkipPath(path string) bool {
 }
 
 // calls the given function for each Go file in the current directory and its subdirectories that should be linted
-func walkGoFiles(handleFile func(path string)) error {
+func walkGoFiles(handleFile func(path string) error) error {
 	return filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -90,7 +86,6 @@ func walkGoFiles(handleFile func(path string)) error {
 		if !strings.HasSuffix(path, ".go") || dirEntry.IsDir() {
 			return nil
 		}
-		handleFile(path)
-		return nil
+		return handleFile(path)
 	})
 }

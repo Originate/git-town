@@ -38,7 +38,6 @@ func TestShouldSkipPath(t *testing.T) {
 
 //nolint:paralleltest // changes the current working directory
 func TestWalkGoFiles(t *testing.T) {
-
 	t.Run("does not descend into the vendor folder", func(t *testing.T) {
 		skipIfRoot(t)
 		createFiles(t, "main.go", "vendor/foo/foo.go")
@@ -49,8 +48,9 @@ func TestWalkGoFiles(t *testing.T) {
 			_ = os.Chmod(vendorDir, 0o755)
 		})
 		have := []string{}
-		err := walkGoFiles(func(path string) {
+		err := walkGoFiles(func(path string) error {
 			have = append(have, filepath.ToSlash(path))
+			return nil
 		})
 		must.NoError(t, err)
 		must.Eq(t, []string{"main.go"}, have)
@@ -59,8 +59,9 @@ func TestWalkGoFiles(t *testing.T) {
 	t.Run("empty directory", func(t *testing.T) {
 		createFiles(t)
 		have := []string{}
-		err := walkGoFiles(func(path string) {
+		err := walkGoFiles(func(path string) error {
 			have = append(have, path)
+			return nil
 		})
 		must.NoError(t, err)
 		must.SliceEmpty(t, have)
@@ -82,8 +83,9 @@ func TestWalkGoFiles(t *testing.T) {
 			"vendor/modules.txt",
 		)
 		have := []string{}
-		err := walkGoFiles(func(path string) {
+		err := walkGoFiles(func(path string) error {
 			have = append(have, filepath.ToSlash(path))
+			return nil
 		})
 		must.NoError(t, err)
 		want := []string{
@@ -104,7 +106,7 @@ func TestWalkGoFiles(t *testing.T) {
 		t.Cleanup(func() {
 			_ = os.Chmod(internalDir, 0o755)
 		})
-		err := walkGoFiles(func(string) {})
+		err := walkGoFiles(func(string) error { return nil })
 		must.Error(t, err)
 	})
 }
