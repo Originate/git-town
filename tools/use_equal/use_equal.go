@@ -75,10 +75,7 @@ func main() {
 // indicates whether a given path should be skipped
 func shouldSkipPath(path string) bool {
 	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	if strings.HasPrefix(cleanedPath, "vendor") {
-		return true
-	}
-	if strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator)) {
+	if strings.HasPrefix(cleanedPath, "vendor") || strings.HasPrefix(cleanedPath, ".rumdl_cache") || strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator)) {
 		return true
 	}
 	return false
@@ -93,7 +90,7 @@ func walkGoFiles(handleFile func(path string)) error {
 		if shouldSkipPath(path) {
 			return filepath.SkipDir
 		}
-		if dirEntry.IsDir() || !strings.HasSuffix(path, ".go") {
+		if !strings.HasSuffix(path, ".go") || dirEntry.IsDir() {
 			return nil
 		}
 		handleFile(path)
