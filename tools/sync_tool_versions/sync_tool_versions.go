@@ -55,7 +55,7 @@ func findDeclarations(content string) (RtaLine, TridentLine, error) {
 }
 
 func main() {
-	rtaDeclaration, tridentDeclaration, err := readCanonicalDeclarations("Makefile")
+	rtaDeclaration, tridentDeclaration, err := readVersions("Makefile")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -81,8 +81,8 @@ func main() {
 	}))
 }
 
-// readCanonicalDeclarations provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
-func readCanonicalDeclarations(path string) (RtaLine, TridentLine, error) {
+// readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
+func readVersions(path string) (RtaLine, TridentLine, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
 		return "", "", fmt.Errorf("cannot read %s: %w", path, err)

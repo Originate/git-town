@@ -64,7 +64,7 @@ RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
 `[1:]
 		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
+		haveRta, haveTrident, err := readVersions(mainMakefilePath)
 		must.NoError(t, err)
 		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.2.1"), haveTrident)
@@ -73,7 +73,7 @@ TRIDENT_VERSION = 0.2.1
 	t.Run("Makefile does not exist", func(t *testing.T) {
 		t.Parallel()
 		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
+		haveRta, haveTrident, err := readVersions(mainMakefilePath)
 		must.ErrorIs(t, err, os.ErrNotExist)
 		must.EqOp(t, RtaLine(""), haveRta)
 		must.EqOp(t, TridentLine(""), haveTrident)
