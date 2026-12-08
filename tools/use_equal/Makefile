@@ -7,9 +7,9 @@ GOFUMPT      = $(RTA) gofumpt
 GOLANGCILINT = $(RTA) golangci-lint
 
 fix:  # runs all linters and auto-fixes
-	$(ALPHASORT) fix
 	go run ../format_unittests/format_unittests.go
 	go run ../format_self/format_self.go
+	$(ALPHASORT) fix
 	$(GOFUMPT) -l -w .
 
 help:  # prints all available targets
