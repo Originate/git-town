@@ -26,8 +26,8 @@
             "command": "go run tools/format_self/format_self.go"
           },
           {
-            "name": "sync RTA version",
-            "command": "go run tools/sync_rta_version/sync_rta_version.go"
+            "name": "sync tool versions",
+            "command": "go run tools/sync_tool_versions/sync_tool_versions.go"
           },
           {
             "name": "generate JSON schema",
