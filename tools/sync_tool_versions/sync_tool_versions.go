@@ -4,10 +4,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/git-town/git-town/v24/pkg/asserts"
 )
+
+// names of directories that don't contain Makefiles to synchronize
+var skipDirs = []string{".git", "node_modules", "vendor"}
 
 // the version variables to synchronize across all Makefiles
 var versionVariables = []VariableName{"RTA_VERSION", "TRIDENT_VERSION"}
@@ -52,7 +56,7 @@ func main() {
 			return walkErr
 		}
 		entryName := entry.Name()
-		if entryName == "vendor" || entryName == ".git" || entryName == "node_modules" {
+		if slices.Contains(skipDirs, entryName) {
 			return filepath.SkipDir
 		}
 		if entryName != "Makefile" || path == "Makefile" {
