@@ -32,14 +32,16 @@ func findDeclarations(content string) (RtaLine, TridentLine, error) {
 	var rtaLine RtaLine
 	var tridentLine TridentLine
 	for line := range strings.SplitSeq(content, "\n") {
-		if rtaLine == "" && strings.HasPrefix(line, rtaDeclarationPrefix) {
-			rtaLine = RtaLine(line)
-		}
-		if tridentLine == "" && strings.HasPrefix(line, tridentDeclarationPrefix) {
-			tridentLine = TridentLine(line)
-		}
 		if rtaLine != "" && tridentLine != "" {
 			return rtaLine, tridentLine, nil
+		}
+		if strings.HasPrefix(line, rtaDeclarationPrefix) {
+			rtaLine = RtaLine(line)
+			continue
+		}
+		if strings.HasPrefix(line, tridentDeclarationPrefix) {
+			tridentLine = TridentLine(line)
+			continue
 		}
 	}
 	// here we didn't find some of the declarations
