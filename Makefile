@@ -1,31 +1,18 @@
 RTA_VERSION = 0.43.3
+TRIDENT_VERSION = 0.2.1
 
 RTA          = tools/rta@$(RTA_VERSION)
-ACTIONLINT   = $(RTA) actionlint
-ALPHASORT    = $(RTA) alphasort
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)
 CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
-CUCUMBERSORT = $(RTA) cucumber-sort
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
-DPRINT       = $(RTA) dprint
-EXHAUSTRUCT  = $(RTA) exhaustruct
-GHERKINLINT  = $(RTA) node node_modules/.bin/gherkin-lint
-GHOKIN       = $(RTA) ghokin
-GOFUMPT      = $(RTA) gofumpt
 GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
-KEEPSORTED   = $(RTA) keep-sorted
-LEFTHOOK     = $(RTA) lefthook
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
-RUMDL        = $(RTA) rumdl
 SCC          = $(RTA) scc
-SHELLCHECK   = $(RTA) --optional shellcheck
-SHFMT        = $(RTA) shfmt
-STATICCHECK  = $(RTA) --from-source staticcheck
-TAPLO        = $(RTA) taplo
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
 contest: ${RTA}  # run the Contest server
@@ -72,24 +59,13 @@ dependencies: ${RTA}  # prints the dependencies between the internal Go packages
 doc: install node_modules ${RTA}  # tests the documentation
 	@$(TEXTRUNNER) --offline
 
-fix: ${RTA}  # runs all linters and auto-fixes
-	make --no-print-directory fix-optioncompare-in-tests
-	go run tools/format_cmp_or/format_cmp_or.go
-	go run tools/format_unittests/format_unittests.go
-	go run tools/format_self/format_self.go
-	go run tools/sync_rta_version/sync_rta_version.go
-	make --no-print-directory keep-sorted
-	make --no-print-directory generate-json-schema
-	$(ALPHASORT) fix
-	$(GOFUMPT) -l -w .
-	$(RUMDL) fmt
-	$(DPRINT) fmt
-	$(DPRINT) fmt --config dprint-changelog.json
-	$(TAPLO) format
-	$(SHFMT) -f . | grep -v node_modules | grep -v '^vendor/' | xargs $(SHFMT) --write
-	make --no-print-directory ghokin
-	tools/generate_opcodes_all.sh
-	$(CUCUMBERSORT) format
+fix: ${TRIDENT} ${RTA}  # runs all linters and auto-fixes
+# TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
+	$(TRIDENT) fix --scope=all
+
+full: ${TRIDENT} ${RTA}  # runs all tests
+	@$(TRIDENT) full
+	@make --no-print-directory cuke
 
 fix-optioncompare-in-tests:
 	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
@@ -97,42 +73,15 @@ fix-optioncompare-in-tests:
 generate-json-schema:  # exports the JSON-Schema for the configuration file
 	(cd tools/generate_json_schema && go build) && ./tools/generate_json_schema/generate_json_schema > docs/git-town.schema.json
 
-ghokin: ${RTA}  # formats the Cucumber tests
-	@$(GHOKIN) fmt replace features/
-
 help:  # prints all available targets
 	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 install:  # builds for the current platform
 	@go install -ldflags="-s -w"
 
-keep-sorted: ${RTA}
-	@$(RTA) --install ripgrep
-	@$(KEEPSORTED) $(shell $(RTA) ripgrep -l --hidden 'keep-sorted end' ./ --glob '!{.git,Makefile}')
-
-lint: node_modules ${RTA}  # lints the main codebase concurrently
-	@$(CONC) --show=names \
-		"make --no-print-directory lint-smoke" \
-		"make --no-print-directory deadcode" \
-		"make --no-print-directory lint-cached-connectors" \
-		"make --no-print-directory lint-collector-addf" \
-		"make --no-print-directory lint-iterate-map" \
-		"make --no-print-directory lint-messages-sorted" \
-		"make --no-print-directory lint-optioncompare" \
-		"make --no-print-directory lint-print-config" \
-		"make --no-print-directory lint-tests-sorted" \
-		"make --no-print-directory lint-use-equal" \
-		"git diff --check" \
-		"cd tools/lint_steps && go build && ./lint_steps" \
-		"$(ACTIONLINT) " \
-		"$(STATICCHECK) ./..." \
-		"tools/ensure_no_files_with_dashes.sh" \
-		"$(RUMDL) check" \
-		"$(SHFMT) -f . | grep -v 'node_modules' | grep -v '^vendor/' | xargs $(SHELLCHECK)" \
-		"$(GOLANGCILINT) cache clean && $(GOLANGCILINT) run" \
-		"$(GHERKINLINT)" \
-		"$(CUCUMBERSORT) check" \
-		"make --no-print-directory lint-configfile"
+lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
+	$(GOLANGCILINT) cache clean
+	$(TRIDENT) lint
 
 lint-all: lint ${RTA}  # runs all linters
 	(cd website && make test)
@@ -172,9 +121,6 @@ lint-cached-connectors:
 lint-collector-addf:
 	@(cd tools/collector_addf && go build) && ./tools/collector_addf/collector_addf
 
-lint-configfile: ${RTA}
-	@$(TAPLO) check
-
 lint-iterate-map:
 	@(cd tools/iterate_map && go build) && ./tools/iterate_map/iterate_map
 
@@ -192,14 +138,24 @@ lint-smoke: ${RTA}  # runs only the essential linters
 # 	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
 # @$(RTA) ireturn --reject="github.com/git-town/git-town/v24/pkg/prelude.Option" github.com/git-town/git-town/...
 
+lint-steps:
+	@(cd tools/lint_steps && go build && ./lint_steps)
+
 lint-tests-sorted:
 	@(cd tools/tests_sorted && go build) && ./tools/tests_sorted/tests_sorted
 
 lint-use-equal:
 	@(cd tools/use_equal && go build) && ./tools/use_equal/use_equal
 
-setup-githooks: ${RTA}  ## installs a Git pre-commit hook that auto-formats code
-	@$(LEFTHOOK) install
+postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
+	@$(TRIDENT) postedit
+
+ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
+# TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
+	@$(TRIDENT) pitstop --scope=all
+
+setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
+	@$(TRIDENT) init:githook
 
 stats: ${RTA}  # shows code statistics
 	@find . -type f \
@@ -211,19 +167,6 @@ stats: ${RTA}  # shows code statistics
 
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
-
-.PHONY: test
-test: install node_modules ${RTA}  # runs all the tests
-	@$(CONC) --show=names \
-		"make --no-print-directory cuke" \
-		"make --no-print-directory doc" \
-		"make --no-print-directory lint" \
-		"make --no-print-directory unit"
-
-test-go: ${RTA}  # smoke tests while working on the Go code
-	@$(CONC) --show=names \
-		"make --no-print-directory lint" \
-		"make --no-print-directory unit"
 
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \
@@ -238,6 +181,7 @@ UNIT_TEST_DIRS = \
 	./tools/lint_cached_connectors/... \
 	./tools/lint_steps/... \
 	./tools/messages_sorted/... \
+	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
 	./tools/tests_sorted/...
 
@@ -264,8 +208,6 @@ update: ${RTA}  # updates all dependencies
 	$(NPX) -y npm-check-updates -u
 	$(NPM) install
 	$(RTA) --update
-	$(DPRINT) config update
-	$(DPRINT) config update --config dprint-changelog.json
 
 # --- HELPER TARGETS --------------------------------------------------------------------------------------------------------------------------------
 
@@ -303,6 +245,11 @@ ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
 	@ln -s rta@${RTA_VERSION} tools/rta
+
+${TRIDENT}:
+	@rm -f tools/trident*
+	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
+	@ln -s trident@${TRIDENT_VERSION} tools/trident
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"
