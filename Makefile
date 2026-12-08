@@ -183,6 +183,7 @@ UNIT_TEST_DIRS = \
 	./tools/messages_sorted/... \
 	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
+	./tools/sync_tool_versions/... \
 	./tools/tests_sorted/...
 
 unit: install  # runs only the unit tests for changed code
