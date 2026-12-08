@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -61,29 +62,38 @@ func lintFile(filePath string) error {
 }
 
 func main() {
-	err := filepath.Walk(".", func(path string, fileInfo os.FileInfo, err error) error {
-		if err != nil || shouldSkipPath(path) || fileInfo.IsDir() || !strings.HasSuffix(path, ".go") {
-			return err
-		}
-		if err := lintFile(path); err != nil {
-			fmt.Fprintf(os.Stderr, "Error linting file %s: %v\n", path, err)
-		}
-		return nil
-	})
-	if err != nil {
+	if err := walkGoFiles(lintFile); err != nil {
 		fmt.Fprintf(os.Stderr, "Error walking current directory: %v\n", err)
+		os.Exit(1)
 	}
 }
 
 // indicates whether a given path should be skipped
 func shouldSkipPath(path string) bool {
 	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	topLevelName, _, _ := strings.Cut(cleanedPath, string(filepath.Separator))
-	if topLevelName == ".rumdl_cache" || topLevelName == "vendor" {
+	segments := strings.Split(cleanedPath, string(filepath.Separator))
+	switch segments[0] {
+	case ".rumdl_cache", "vendor":
 		return true
+	case "pkg":
+		return len(segments) > 1 && segments[1] == "equal"
+	default:
+		return false
 	}
-	if strings.HasPrefix(cleanedPath, "pkg"+string(filepath.Separator)+"equal"+string(filepath.Separator)) {
-		return true
-	}
-	return false
+}
+
+// calls the given function for each Go file in the current directory and its subdirectories that should be linted
+func walkGoFiles(handleFile func(path string) error) error {
+	return filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if shouldSkipPath(path) {
+			return filepath.SkipDir
+		}
+		if !strings.HasSuffix(path, ".go") || dirEntry.IsDir() {
+			return nil
+		}
+		return handleFile(path)
+	})
 }
