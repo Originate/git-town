@@ -16,7 +16,7 @@ help:  # prints all available targets
 	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 lint:  # runs all linters
-	$(DEADCODE) github.com/git-town/git-town/tools/sync_rta_version
+	$(DEADCODE) github.com/git-town/git-town/tools/sync_tool_versions
 	../ensure_no_files_with_dashes.sh
 	$(GOLANGCILINT) cache clean
 	$(GOLANGCILINT) run
