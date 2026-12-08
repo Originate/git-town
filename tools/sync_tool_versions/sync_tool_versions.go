@@ -13,10 +13,10 @@ import (
 // names of directories that don't contain Makefiles to synchronize
 var skipDirs = []string{".git", "node_modules", "vendor"}
 
-// the version variables to synchronize across all Makefiles
+// beginnings of the lines that declare the version variables to synchronize across all Makefiles
 const (
-	rtaVersion     VariableName = "RTA_VERSION"
-	tridentVersion VariableName = "TRIDENT_VERSION"
+	rtaDeclarationPrefix     = "RTA_VERSION = "
+	tridentDeclarationPrefix = "TRIDENT_VERSION = "
 )
 
 // RtaVersion is a line in a Makefile that declares the RTA_VERSION variable.
@@ -25,24 +25,16 @@ type RtaVersion string
 // TridentVersion is a line in a Makefile that declares the TRIDENT_VERSION variable.
 type TridentVersion string
 
-// VariableName is the name of a variable declared in a Makefile.
-type VariableName string
-
-// declarationPrefix provides the beginning of a line that declares this variable.
-func (self VariableName) declarationPrefix() string {
-	return string(self) + " = "
-}
-
 // findDeclarations provides the first lines in the given content
 // that declare the RTA_VERSION and TRIDENT_VERSION variables.
 func findDeclarations(content string) (RtaVersion, TridentVersion, error) {
 	var rtaDeclaration RtaVersion
 	var tridentDeclaration TridentVersion
 	for line := range strings.SplitSeq(content, "\n") {
-		if rtaDeclaration == "" && strings.HasPrefix(line, rtaVersion.declarationPrefix()) {
+		if rtaDeclaration == "" && strings.HasPrefix(line, rtaDeclarationPrefix) {
 			rtaDeclaration = RtaVersion(line)
 		}
-		if tridentDeclaration == "" && strings.HasPrefix(line, tridentVersion.declarationPrefix()) {
+		if tridentDeclaration == "" && strings.HasPrefix(line, tridentDeclarationPrefix) {
 			tridentDeclaration = TridentVersion(line)
 		}
 	}
@@ -99,9 +91,9 @@ func replaceDeclarations(content string, rtaDeclaration RtaVersion, tridentDecla
 	for lineIndex, line := range lines {
 		canonicalLine := line
 		switch {
-		case strings.HasPrefix(line, rtaVersion.declarationPrefix()):
+		case strings.HasPrefix(line, rtaDeclarationPrefix):
 			canonicalLine = string(rtaDeclaration)
-		case strings.HasPrefix(line, tridentVersion.declarationPrefix()):
+		case strings.HasPrefix(line, tridentDeclarationPrefix):
 			canonicalLine = string(tridentDeclaration)
 		}
 		if line != canonicalLine {
