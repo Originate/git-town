@@ -7,15 +7,44 @@ import (
 	"strings"
 
 	"github.com/git-town/git-town/v24/pkg/asserts"
-	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
 
-const RTAVersionDeclaration = "RTA_VERSION = "
+// the version variables to synchronize across all Makefiles
+var versionVariables = []VariableName{"RTA_VERSION", "TRIDENT_VERSION"}
+
+// VariableName is the name of a variable declared in a Makefile.
+type VariableName string
+
+// declarationPrefix provides the beginning of a line that declares this variable.
+func (self VariableName) declarationPrefix() string {
+	return string(self) + " = "
+}
+
+// findDeclarations provides, for each of the given variables,
+// the first line in the given content that declares it.
+func findDeclarations(content string, variables []VariableName) map[VariableName]string {
+	result := make(map[VariableName]string, len(variables))
+	for line := range strings.SplitSeq(content, "\n") {
+		for _, variable := range variables {
+			if _, alreadyFound := result[variable]; alreadyFound {
+				continue
+			}
+			if strings.HasPrefix(line, variable.declarationPrefix()) {
+				result[variable] = line
+			}
+		}
+	}
+	return result
+}
 
 func main() {
-	canonicalLine, hasRTAVersion := readCanonicalRTAVersionLine("Makefile").Get()
-	if !hasRTAVersion {
-		fmt.Println("No RTA_VERSION declaration found in Makefile")
+	canonicalLines := readCanonicalDeclarations("Makefile", versionVariables)
+	for _, variable := range versionVariables {
+		if _, hasDeclaration := canonicalLines[variable]; !hasDeclaration {
+			fmt.Printf("No %s declaration found in Makefile\n", variable)
+		}
+	}
+	if len(canonicalLines) == 0 {
 		return
 	}
 	asserts.NoError(filepath.WalkDir(".", func(path string, entry os.DirEntry, walkErr error) error {
@@ -30,7 +59,7 @@ func main() {
 		}
 		info := asserts.NoError1(entry.Info())
 		rawContent := asserts.NoError1(os.ReadFile(path))
-		newContent, modified := replaceRTAVersionAssignment(string(rawContent), canonicalLine).Get()
+		newContent, modified := replaceDeclarations(string(rawContent), canonicalLines)
 		if !modified {
 			return nil
 		}
@@ -38,35 +67,33 @@ func main() {
 	}))
 }
 
-// readCanonicalRTAVersionLine returns the first line in the given Makefile that
-// starts with "RTA_VERSION =".
-func readCanonicalRTAVersionLine(path string) Option[string] {
+// readCanonicalDeclarations provides, for each of the given variables,
+// the first line in the given Makefile that declares it.
+// Variables without a declaration are not contained in the result.
+func readCanonicalDeclarations(path string, variables []VariableName) map[VariableName]string {
 	content := asserts.NoError1(os.ReadFile(path))
-	for line := range strings.SplitSeq(string(content), "\n") {
-		if strings.HasPrefix(line, RTAVersionDeclaration) {
-			return Some(line)
-		}
-	}
-	return None[string]()
+	return findDeclarations(string(content), variables)
 }
 
-// replaceRTAVersionAssignment provides the given content with the
-// RTA_VERSION assignment replaced with the given canonical line.
-func replaceRTAVersionAssignment(content string, canonicalLine string) Option[string] {
+// replaceDeclarations provides the given content with all declarations
+// of the given variables replaced with their canonical lines.
+func replaceDeclarations(content string, canonicalLines map[VariableName]string) (string, bool) {
 	lines := strings.Split(content, "\n")
 	modified := false
 	for lineIndex, line := range lines {
-		if !strings.HasPrefix(line, RTAVersionDeclaration) {
-			continue
+		for variable, canonicalLine := range canonicalLines {
+			if !strings.HasPrefix(line, variable.declarationPrefix()) {
+				continue
+			}
+			if line != canonicalLine {
+				lines[lineIndex] = canonicalLine
+				modified = true
+			}
+			break
 		}
-		if line == canonicalLine {
-			continue
-		}
-		lines[lineIndex] = canonicalLine
-		modified = true
 	}
 	if !modified {
-		return None[string]()
+		return content, false
 	}
-	return Some(strings.Join(lines, "\n"))
+	return strings.Join(lines, "\n"), true
 }

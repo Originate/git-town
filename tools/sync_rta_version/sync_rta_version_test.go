@@ -9,39 +9,121 @@ import (
 	"github.com/shoenig/test/must"
 )
 
-func TestReadCanonicalRTAVersionLine(t *testing.T) {
+func TestFindDeclarations(t *testing.T) {
 	t.Parallel()
 
-	t.Run("returns first declaration", func(t *testing.T) {
+	t.Run("returns the first declaration of each variable", func(t *testing.T) {
 		t.Parallel()
-		tempDir := t.TempDir()
-		mainMakefilePath := filepath.Join(tempDir, "Makefile")
-		makefileContents := `
+		give := `
 # header
 RTA_VERSION = 1.2.3  # first declaration
+TRIDENT_VERSION = 0.1.0
 OTHER = ok
 RTA_VERSION = 4.5.6  # second declaration
+TRIDENT_VERSION = 0.2.0
 `[1:]
-		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		line, hasLine := readCanonicalRTAVersionLine(mainMakefilePath).Get()
-		must.True(t, hasLine)
-		must.EqOp(t, "RTA_VERSION = 1.2.3  # first declaration", line)
+		have := findDeclarations(give, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
+		want := map[VariableName]string{
+			"RTA_VERSION":     "RTA_VERSION = 1.2.3  # first declaration",
+			"TRIDENT_VERSION": "TRIDENT_VERSION = 0.1.0",
+		}
+		must.MapEq(t, want, have)
+	})
+
+	t.Run("omits variables without declaration", func(t *testing.T) {
+		t.Parallel()
+		give := `
+RTA_VERSION = 1.2.3
+OTHER = ok
+`[1:]
+		have := findDeclarations(give, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
+		want := map[VariableName]string{
+			"RTA_VERSION": "RTA_VERSION = 1.2.3",
+		}
+		must.MapEq(t, want, have)
+	})
+
+	t.Run("ignores variables whose name starts with the name of a synced variable", func(t *testing.T) {
+		t.Parallel()
+		give := `
+RTA_VERSION_OLD = 0.0.1
+RTA_VERSION = 1.2.3
+`[1:]
+		have := findDeclarations(give, []VariableName{"RTA_VERSION"})
+		want := map[VariableName]string{
+			"RTA_VERSION": "RTA_VERSION = 1.2.3",
+		}
+		must.MapEq(t, want, have)
 	})
 }
 
-func TestReplaceRTAVersionAssignment(t *testing.T) {
+func TestReadCanonicalDeclarations(t *testing.T) {
+	t.Parallel()
+	tempDir := t.TempDir()
+	mainMakefilePath := filepath.Join(tempDir, "Makefile")
+	makefileContents := `
+RTA_VERSION = 1.2.3
+TRIDENT_VERSION = 0.2.1
+`[1:]
+	asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
+	have := readCanonicalDeclarations(mainMakefilePath, []VariableName{"RTA_VERSION", "TRIDENT_VERSION"})
+	want := map[VariableName]string{
+		"RTA_VERSION":     "RTA_VERSION = 1.2.3",
+		"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
+	}
+	must.MapEq(t, want, have)
+}
+
+func TestReplaceDeclarations(t *testing.T) {
 	t.Parallel()
 
-	t.Run("replace declaration", func(t *testing.T) {
+	canonicalLines := map[VariableName]string{
+		"RTA_VERSION":     "RTA_VERSION = 1.2.3",
+		"TRIDENT_VERSION": "TRIDENT_VERSION = 0.2.1",
+	}
+
+	t.Run("replaces all declarations", func(t *testing.T) {
 		t.Parallel()
 		give := `
 HEADER = ok
 RTA_VERSION = 9.9.9
+TRIDENT_VERSION = 0.0.1
 TAIL=x
 `[1:]
-		have, modified := replaceRTAVersionAssignment(give, "RTA_VERSION = 1.2.3").Get()
+		have, modified := replaceDeclarations(give, canonicalLines)
 		want := `
 HEADER = ok
+RTA_VERSION = 1.2.3
+TRIDENT_VERSION = 0.2.1
+TAIL=x
+`[1:]
+		must.True(t, modified)
+		must.EqOp(t, want, have)
+	})
+
+	t.Run("replaces only outdated declarations", func(t *testing.T) {
+		t.Parallel()
+		give := `
+RTA_VERSION = 1.2.3
+TRIDENT_VERSION = 0.0.1
+`[1:]
+		have, modified := replaceDeclarations(give, canonicalLines)
+		want := `
+RTA_VERSION = 1.2.3
+TRIDENT_VERSION = 0.2.1
+`[1:]
+		must.True(t, modified)
+		must.EqOp(t, want, have)
+	})
+
+	t.Run("does not add missing declarations", func(t *testing.T) {
+		t.Parallel()
+		give := `
+RTA_VERSION = 9.9.9
+TAIL=x
+`[1:]
+		have, modified := replaceDeclarations(give, canonicalLines)
+		want := `
 RTA_VERSION = 1.2.3
 TAIL=x
 `[1:]
@@ -54,9 +136,11 @@ TAIL=x
 		give := `
 HEADER = ok
 RTA_VERSION = 1.2.3
+TRIDENT_VERSION = 0.2.1
 TAIL=x
 `[1:]
-		have := replaceRTAVersionAssignment(give, "RTA_VERSION = 1.2.3")
-		must.False(t, have.IsSome())
+		have, modified := replaceDeclarations(give, canonicalLines)
+		must.False(t, modified)
+		must.EqOp(t, give, have)
 	})
 }
