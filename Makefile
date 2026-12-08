@@ -86,16 +86,18 @@ lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
 lint-all: lint ${RTA}  # runs all linters
 	(cd website && make test)
 	$(GOVULNCHECK) ./...
+	@echo lint tools/collector_addf
+	@(cd tools/collector_addf && make test)
 	@echo lint tools/format_cmp_or
 	@(cd tools/format_cmp_or && make ps)
 	@echo lint tools/format_self
 	@(cd tools/format_self && make test)
 	@echo lint tools/format_unittests
 	@(cd tools/format_unittests && make test)
-	@echo lint tools/collector_addf
-	@(cd tools/collector_addf && make test)
 	@echo lint tools/generate_json_schema
 	@(cd tools/generate_json_schema && make test)
+	@echo lint tools/iterate_map
+	@(cd tools/iterate_map && make ps)
 	@echo lint tools/lint_cached_connectors
 	@(cd tools/lint_cached_connectors && make test)
 	@echo lint tools/lint_steps
@@ -104,10 +106,14 @@ lint-all: lint ${RTA}  # runs all linters
 	@(cd tools/messages_sorted && make lint)
 	@echo lint tools/optioncompare
 	@(cd tools/optioncompare && make test)
+	@echo lint tools/optioncompare_in_tests
+	@(cd tools/optioncompare_in_tests && make ps)
 	@echo lint tools/print_config_exhaustive
 	@(cd tools/print_config_exhaustive && make test)
 	@echo lint tools/stats_release
 	@(cd tools/stats_release && make test)
+	@echo lint tools/sync_tool_versions
+	@(cd tools/sync_tool_versions && make ps)
 	@echo lint tools/tests_sorted
 	@(cd tools/tests_sorted && make test)
 	@echo lint tools/tests_sorted
