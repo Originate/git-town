@@ -51,10 +51,11 @@ func main() {
 		if walkErr != nil {
 			return walkErr
 		}
-		if entry.IsDir() && (entry.Name() == "vendor" || entry.Name() == ".git" || entry.Name() == "node_modules") {
+		entryName := entry.Name()
+		if entryName == "vendor" || entryName == ".git" || entryName == "node_modules" {
 			return filepath.SkipDir
 		}
-		if entry.IsDir() || entry.Name() != "Makefile" || path == "Makefile" {
+		if entryName != "Makefile" || path == "Makefile" {
 			return nil
 		}
 		info := asserts.NoError1(entry.Info())
