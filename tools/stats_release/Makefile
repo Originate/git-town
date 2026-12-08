@@ -9,7 +9,6 @@ DEADCODE     = $(RTA) deadcode
 ps: unit
 	$(ALPHASORT) fix
 	go run ../format_unittests/format_unittests.go
-	go run ../format_self/format_self.go
 	$(TRIDENT) pitstop --scope=all
 	$(DEADCODE) github.com/git-town/git-town/tools/stats_release
 	../ensure_no_files_with_dashes.sh
