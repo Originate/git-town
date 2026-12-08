@@ -66,8 +66,7 @@ func main() {
 	}
 }
 
-// makefilesToUpdate emits the paths of all Makefiles in the given directory and its subdirectories,
-// except the Makefile in the given directory itself, which contains the canonical declarations.
+// makefilesToUpdate emits the paths of all Makefiles that should be updated with the new tool versions
 func makefilesToUpdate(rootDir string) iter.Seq[string] {
 	rootMakefile := filepath.Join(rootDir, "Makefile")
 	return func(yield func(string) bool) {
