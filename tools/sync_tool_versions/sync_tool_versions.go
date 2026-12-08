@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"iter"
 	"os"
@@ -29,12 +28,12 @@ type TridentLine string
 
 // findDeclarations provides the first lines in the given content
 // that declare the RTA_VERSION and TRIDENT_VERSION variables.
-func findDeclarations(content string) (RtaLine, TridentLine, error) {
+func findDeclarations(content string) (RtaLine, TridentLine) {
 	var rtaLine RtaLine
 	var tridentLine TridentLine
 	for line := range strings.SplitSeq(content, "\n") {
 		if rtaLine != "" && tridentLine != "" {
-			return rtaLine, tridentLine, nil
+			goto FoundBoth
 		}
 		if strings.HasPrefix(line, rtaDeclarationPrefix) {
 			rtaLine = RtaLine(line)
@@ -45,14 +44,14 @@ func findDeclarations(content string) (RtaLine, TridentLine, error) {
 			continue
 		}
 	}
-	// here we didn't find some of the declarations
 	if rtaLine == "" {
-		return rtaLine, tridentLine, fmt.Errorf("no RTA_VERSION declaration found in %s", content)
+		panic(fmt.Errorf("no RTA_VERSION declaration found in %s", content))
 	}
 	if tridentLine == "" {
-		return rtaLine, tridentLine, fmt.Errorf("no TRIDENT_VERSION declaration found in %s", content)
+		panic(fmt.Errorf("no TRIDENT_VERSION declaration found in %s", content))
 	}
-	return rtaLine, tridentLine, errors.New("unhandled error condition")
+FoundBoth:
+	return rtaLine, tridentLine
 }
 
 func main() {
@@ -94,7 +93,7 @@ func makefilesToUpdate(rootDir string) iter.Seq[string] {
 // readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
 func readVersions(path string) (RtaLine, TridentLine) {
 	content := asserts.NoError1(os.ReadFile(path))
-	return asserts.NoError2(findDeclarations(string(content)))
+	return findDeclarations(string(content))
 }
 
 // replaceDeclarations provides the given content with all declarations

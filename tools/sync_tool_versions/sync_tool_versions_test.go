@@ -20,20 +20,33 @@ RTA_VERSION = 1.2.3
 TRIDENT_VERSION_OLD = 0.0.1
 TRIDENT_VERSION = 0.1.0
 `[1:]
-		haveRta, haveTrident, err := findDeclarations(give)
-		must.NoError(t, err)
+		haveRta, haveTrident := findDeclarations(give)
 		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
 	})
 
-	t.Run("returns error for variables without declaration", func(t *testing.T) {
+	t.Run("finds declarations in the last line", func(t *testing.T) {
+		t.Parallel()
+		give := "RTA_VERSION = 1.2.3\nTRIDENT_VERSION = 0.1.0"
+		haveRta, haveTrident := findDeclarations(give)
+		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
+		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
+	})
+
+	t.Run("panics for variables without declaration", func(t *testing.T) {
 		t.Parallel()
 		give := `
 RTA_VERSION = 1.2.3
 OTHER = ok
 `[1:]
-		_, _, err := findDeclarations(give)
-		must.Error(t, err)
+		defer func() {
+			panicValue := recover()
+			panicErr, isErr := panicValue.(error)
+			must.True(t, isErr)
+			must.StrContains(t, panicErr.Error(), "no TRIDENT_VERSION declaration found")
+		}()
+		findDeclarations(give)
+		t.Fatal("should have panicked")
 	})
 
 	t.Run("returns the first declaration of each variable", func(t *testing.T) {
@@ -46,8 +59,7 @@ OTHER = ok
 RTA_VERSION = 4.5.6  # second declaration
 TRIDENT_VERSION = 0.2.0
 `[1:]
-		haveRta, haveTrident, err := findDeclarations(give)
-		must.NoError(t, err)
+		haveRta, haveTrident := findDeclarations(give)
 		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3  # first declaration"), haveRta)
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
 	})
