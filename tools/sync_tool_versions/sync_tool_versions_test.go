@@ -116,7 +116,7 @@ func TestMakefilesToUpdate(t *testing.T) {
 	})
 }
 
-func TestReadCanonicalDeclarations(t *testing.T) {
+func TestReadVersions(t *testing.T) {
 	t.Parallel()
 
 	t.Run("all variables declared", func(t *testing.T) {
@@ -127,8 +127,7 @@ RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
 `[1:]
 		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		haveRta, haveTrident, err := readVersions(mainMakefilePath)
-		must.NoError(t, err)
+		haveRta, haveTrident := readVersions(mainMakefilePath)
 		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.2.1"), haveTrident)
 	})
@@ -136,10 +135,31 @@ TRIDENT_VERSION = 0.2.1
 	t.Run("Makefile does not exist", func(t *testing.T) {
 		t.Parallel()
 		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		haveRta, haveTrident, err := readVersions(mainMakefilePath)
-		must.ErrorIs(t, err, os.ErrNotExist)
-		must.EqOp(t, RtaLine(""), haveRta)
-		must.EqOp(t, TridentLine(""), haveTrident)
+		defer func() {
+			panicValue := recover()
+			panicErr, isErr := panicValue.(error)
+			must.True(t, isErr)
+			must.ErrorIs(t, panicErr, os.ErrNotExist)
+		}()
+		readVersions(mainMakefilePath)
+		t.Fatal("should have panicked")
+	})
+
+	t.Run("variable not declared", func(t *testing.T) {
+		t.Parallel()
+		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
+		makefileContents := `
+RTA_VERSION = 1.2.3
+`[1:]
+		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
+		defer func() {
+			panicValue := recover()
+			panicErr, isErr := panicValue.(error)
+			must.True(t, isErr)
+			must.StrContains(t, panicErr.Error(), "no TRIDENT_VERSION declaration found")
+		}()
+		readVersions(mainMakefilePath)
+		t.Fatal("should have panicked")
 	})
 }
 

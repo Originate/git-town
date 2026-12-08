@@ -56,16 +56,12 @@ func findDeclarations(content string) (RtaLine, TridentLine, error) {
 }
 
 func main() {
-	rtaDeclaration, tridentDeclaration, err := readVersions("Makefile")
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+	rtaDeclaration, tridentDeclaration := readVersions("Makefile")
 	for path := range makefilesToUpdate(".") {
-		info := asserts.NoError1(os.Stat(path))
 		rawContent := asserts.NoError1(os.ReadFile(path))
 		newContent, modified := replaceDeclarations(string(rawContent), rtaDeclaration, tridentDeclaration)
 		if modified {
+			info := asserts.NoError1(os.Stat(path))
 			asserts.NoError(os.WriteFile(path, []byte(newContent), info.Mode()))
 		}
 	}
@@ -96,12 +92,9 @@ func makefilesToUpdate(rootDir string) iter.Seq[string] {
 }
 
 // readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
-func readVersions(path string) (RtaLine, TridentLine, error) {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return "", "", fmt.Errorf("cannot read %s: %w", path, err)
-	}
-	return findDeclarations(string(content))
+func readVersions(path string) (RtaLine, TridentLine) {
+	content := asserts.NoError1(os.ReadFile(path))
+	return asserts.NoError2(findDeclarations(string(content)))
 }
 
 // replaceDeclarations provides the given content with all declarations
