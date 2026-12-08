@@ -15,13 +15,15 @@ func TestShouldSkipPath(t *testing.T) {
 		".":                          false,
 		"./.rumdl_cache":             true,
 		"./.rumdl_cache/foo":         true,
+		"./pkg/equal/equal.go":       true,
 		"./vendor/a.go":              true,
 		"internal":                   false,
 		"internal/foo.go":            false,
 		"pkg":                        false,
-		"pkg/equal":                  false,
+		"pkg/equal":                  true,
 		"pkg/equal/equal.go":         true,
 		"pkg/equal/sub/sub.go":       true,
+		"pkg/equalish/foo.go":        false,
 		"pkg/prelude/prelude.go":     false,
 		"vendor":                     true,
 		"vendor/":                    true,
@@ -41,6 +43,26 @@ func TestShouldSkipPath(t *testing.T) {
 
 //nolint:paralleltest // changes the current working directory
 func TestWalkGoFiles(t *testing.T) {
+
+	t.Run("does not descend into the pkg/equal folder", func(t *testing.T) {
+		skipIfRoot(t)
+		skipIfWindows(t)
+		createFiles(t, "main.go", "pkg/equal/equal.go")
+		// make the pkg/equal folder inaccessible by removing all its permissions: descending into it would cause an error
+		equalDir := filepath.Join(".", "pkg", "equal")
+		must.NoError(t, os.Chmod(equalDir, 0o000))
+		t.Cleanup(func() {
+			_ = os.Chmod(equalDir, 0o755)
+		})
+		have := []string{}
+		err := walkGoFiles(func(path string) error {
+			have = append(have, filepath.ToSlash(path))
+			return nil
+		})
+		must.NoError(t, err)
+		must.Eq(t, []string{"main.go"}, have)
+	})
+
 	t.Run("does not descend into the vendor folder", func(t *testing.T) {
 		skipIfRoot(t)
 		skipIfWindows(t)
