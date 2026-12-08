@@ -27,6 +27,8 @@ func TestShouldSkipPath(t *testing.T) {
 		"vendor/":                    true,
 		"vendor/github.com/foo":      true,
 		"vendor/github.com/foo/a.go": true,
+		"vendorfoo":                  false,
+		"vendorfoo.go":               false,
 	}
 	for give, want := range tests {
 		t.Run(give, func(t *testing.T) {
