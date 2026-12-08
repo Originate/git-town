@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
 	"iter"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -55,8 +55,9 @@ FoundBoth:
 }
 
 func main() {
-	rtaDeclaration, tridentDeclaration := readVersions("Makefile")
-	for path := range makefilesToUpdate(".") {
+	rootFS := os.DirFS(".")
+	rtaDeclaration, tridentDeclaration := readVersions(rootFS)
+	for path := range makefilesToUpdate(rootFS) {
 		oldContent := asserts.NoError1(os.ReadFile(path))
 		newContent, modified := replaceDeclarations(string(oldContent), rtaDeclaration, tridentDeclaration)
 		if modified {
@@ -66,32 +67,33 @@ func main() {
 	}
 }
 
-// makefilesToUpdate emits the paths of all Makefiles that should be updated with the new tool versions
-func makefilesToUpdate(rootDir string) iter.Seq[string] {
-	rootMakefile := filepath.Join(rootDir, "Makefile")
+// makefilesToUpdate emits the paths of all Makefiles in the given filesystem
+// that should be updated with the new tool versions
+func makefilesToUpdate(fsys fs.FS) iter.Seq[string] {
 	return func(yield func(string) bool) {
-		asserts.NoError(filepath.WalkDir(rootDir, func(path string, entry os.DirEntry, walkErr error) error {
+		asserts.NoError(fs.WalkDir(fsys, ".", func(path string, entry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr
 			}
 			entryName := entry.Name()
 			if entry.IsDir() && slices.Contains(skipDirs, entryName) {
-				return filepath.SkipDir
+				return fs.SkipDir
 			}
-			if entryName != "Makefile" || path == rootMakefile {
+			if entryName != "Makefile" || path == "Makefile" {
 				return nil
 			}
 			if !yield(path) {
-				return filepath.SkipAll
+				return fs.SkipAll
 			}
 			return nil
 		}))
 	}
 }
 
-// readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables in the given Makefile.
-func readVersions(path string) (RtaLine, TridentLine) {
-	content := asserts.NoError1(os.ReadFile(path))
+// readVersions provides the declarations of the RTA_VERSION and TRIDENT_VERSION variables
+// in the root Makefile of the given filesystem.
+func readVersions(fsys fs.FS) (RtaLine, TridentLine) {
+	content := asserts.NoError1(fs.ReadFile(fsys, "Makefile"))
 	return findDeclarations(string(content))
 }
 

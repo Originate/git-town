@@ -1,23 +1,25 @@
 package main
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
+	"testing/fstest"
 
-	"github.com/git-town/git-town/v24/pkg/asserts"
 	"github.com/shoenig/test/must"
 )
 
 func TestFindDeclarations(t *testing.T) {
 	t.Parallel()
 
-	t.Run("ignores variables whose name starts with the name of a synced variable", func(t *testing.T) {
+	t.Run("requires full variable name match", func(t *testing.T) {
 		t.Parallel()
 		give := `
-RTA_VERSION_OLD = 0.0.1
+RTA_VERSION_OTHER = 0.0.1
 RTA_VERSION = 1.2.3
-TRIDENT_VERSION_OLD = 0.0.1
+TRIDENT_VERSION_OTHER = 0.0.1
 TRIDENT_VERSION = 0.1.0
 `[1:]
 		haveRta, haveTrident := findDeclarations(give)
@@ -33,7 +35,7 @@ TRIDENT_VERSION = 0.1.0
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
 	})
 
-	t.Run("panics for variables without declaration", func(t *testing.T) {
+	t.Run("panics if no TRIDENT_VERSION is found", func(t *testing.T) {
 		t.Parallel()
 		give := `
 RTA_VERSION = 1.2.3
@@ -44,6 +46,22 @@ OTHER = ok
 			panicErr, isErr := panicValue.(error)
 			must.True(t, isErr)
 			must.StrContains(t, panicErr.Error(), "no TRIDENT_VERSION declaration found")
+		}()
+		findDeclarations(give)
+		t.Fatal("should have panicked")
+	})
+
+	t.Run("panics if no RTA_VERSION is found", func(t *testing.T) {
+		t.Parallel()
+		give := `
+TRIDENT_VERSION = 0.1.0
+OTHER = ok
+`[1:]
+		defer func() {
+			panicValue := recover()
+			panicErr, isErr := panicValue.(error)
+			must.True(t, isErr)
+			must.StrContains(t, panicErr.Error(), "no RTA_VERSION declaration found")
 		}()
 		findDeclarations(give)
 		t.Fatal("should have panicked")
@@ -70,61 +88,49 @@ func TestMakefilesToUpdate(t *testing.T) {
 
 	t.Run("emits all Makefiles except the root one and those in skipped directories", func(t *testing.T) {
 		t.Parallel()
-		rootDir := t.TempDir()
-		for _, relativePath := range []string{
-			"Makefile",
-			"alpha/Makefile",
-			"alpha/beta/Makefile",
-			"alpha/other.txt",
-			"gamma/Makefile.old",
-			"node_modules/package/Makefile",
-			"vendor/Makefile",
-			".git/Makefile",
-		} {
-			path := filepath.Join(rootDir, relativePath)
-			asserts.NoError(os.MkdirAll(filepath.Dir(path), 0o700))
-			asserts.NoError(os.WriteFile(path, []byte{}, 0o600))
+		fsys := fstest.MapFS{
+			".git/Makefile":                 {},
+			"alpha/beta/Makefile":           {},
+			"alpha/Makefile":                {},
+			"alpha/other.txt":               {},
+			"gamma/Makefile.old":            {},
+			"Makefile":                      {},
+			"node_modules/package/Makefile": {},
+			"vendor/Makefile":               {},
 		}
-		have := []string{}
-		for path := range makefilesToUpdate(rootDir) {
-			have = append(have, path)
-		}
-		want := []string{
-			filepath.Join(rootDir, "alpha", "Makefile"),
-			filepath.Join(rootDir, "alpha", "beta", "Makefile"),
-		}
+		have := slices.Collect(makefilesToUpdate(fsys))
+		want := []string{"alpha/Makefile", "alpha/beta/Makefile"}
 		must.Eq(t, want, have)
 	})
 
 	t.Run("stops when the consumer stops", func(t *testing.T) {
 		t.Parallel()
-		rootDir := t.TempDir()
-		for _, relativePath := range []string{"alpha/Makefile", "beta/Makefile"} {
-			path := filepath.Join(rootDir, relativePath)
-			asserts.NoError(os.MkdirAll(filepath.Dir(path), 0o700))
-			asserts.NoError(os.WriteFile(path, []byte{}, 0o600))
+		fsys := fstest.MapFS{
+			"alpha/Makefile": {},
+			"beta/Makefile":  {},
 		}
 		have := []string{}
-		for path := range makefilesToUpdate(rootDir) {
+		for path := range makefilesToUpdate(fsys) {
 			have = append(have, path)
 			break
 		}
-		want := []string{filepath.Join(rootDir, "alpha", "Makefile")}
+		want := []string{"alpha/Makefile"}
 		must.Eq(t, want, have)
 	})
 
 	t.Run("directory does not exist", func(t *testing.T) {
 		t.Parallel()
-		rootDir := filepath.Join(t.TempDir(), "missing")
+		fsys := os.DirFS(filepath.Join(t.TempDir(), "missing"))
 		defer func() {
 			panicValue := recover()
 			panicErr, isErr := panicValue.(error)
 			must.True(t, isErr)
-			must.ErrorIs(t, panicErr, os.ErrNotExist)
+			must.ErrorIs(t, panicErr, fs.ErrNotExist)
 		}()
-		for range makefilesToUpdate(rootDir) {
+		for range makefilesToUpdate(fsys) {
 			t.Fatal("should not emit any paths")
 		}
+		t.Fatal("should have panicked")
 	})
 }
 
@@ -133,44 +139,44 @@ func TestReadVersions(t *testing.T) {
 
 	t.Run("all variables declared", func(t *testing.T) {
 		t.Parallel()
-		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		makefileContents := `
+		fsys := fstest.MapFS{
+			"Makefile": {Data: []byte(`
 RTA_VERSION = 1.2.3
 TRIDENT_VERSION = 0.2.1
-`[1:]
-		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
-		haveRta, haveTrident := readVersions(mainMakefilePath)
+`[1:])},
+		}
+		haveRta, haveTrident := readVersions(fsys)
 		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
 		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.2.1"), haveTrident)
 	})
 
 	t.Run("Makefile does not exist", func(t *testing.T) {
 		t.Parallel()
-		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
+		fsys := fstest.MapFS{}
 		defer func() {
 			panicValue := recover()
 			panicErr, isErr := panicValue.(error)
 			must.True(t, isErr)
-			must.ErrorIs(t, panicErr, os.ErrNotExist)
+			must.ErrorIs(t, panicErr, fs.ErrNotExist)
 		}()
-		readVersions(mainMakefilePath)
+		readVersions(fsys)
 		t.Fatal("should have panicked")
 	})
 
 	t.Run("variable not declared", func(t *testing.T) {
 		t.Parallel()
-		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
-		makefileContents := `
+		fsys := fstest.MapFS{
+			"Makefile": {Data: []byte(`
 RTA_VERSION = 1.2.3
-`[1:]
-		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
+`[1:])},
+		}
 		defer func() {
 			panicValue := recover()
 			panicErr, isErr := panicValue.(error)
 			must.True(t, isErr)
 			must.StrContains(t, panicErr.Error(), "no TRIDENT_VERSION declaration found")
 		}()
-		readVersions(mainMakefilePath)
+		readVersions(fsys)
 		t.Fatal("should have panicked")
 	})
 }
