@@ -22,8 +22,8 @@ TRIDENT_VERSION = 0.1.0
 `[1:]
 		haveRta, haveTrident, err := findDeclarations(give)
 		must.NoError(t, err)
-		must.EqOp(t, RtaVersion("RTA_VERSION = 1.2.3"), haveRta)
-		must.EqOp(t, TridentVersion("TRIDENT_VERSION = 0.1.0"), haveTrident)
+		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
+		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
 	})
 
 	t.Run("returns error for variables without declaration", func(t *testing.T) {
@@ -48,8 +48,8 @@ TRIDENT_VERSION = 0.2.0
 `[1:]
 		haveRta, haveTrident, err := findDeclarations(give)
 		must.NoError(t, err)
-		must.EqOp(t, RtaVersion("RTA_VERSION = 1.2.3  # first declaration"), haveRta)
-		must.EqOp(t, TridentVersion("TRIDENT_VERSION = 0.1.0"), haveTrident)
+		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3  # first declaration"), haveRta)
+		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.1.0"), haveTrident)
 	})
 }
 
@@ -66,8 +66,8 @@ TRIDENT_VERSION = 0.2.1
 		asserts.NoError(os.WriteFile(mainMakefilePath, []byte(makefileContents), 0o600))
 		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
 		must.NoError(t, err)
-		must.EqOp(t, RtaVersion("RTA_VERSION = 1.2.3"), haveRta)
-		must.EqOp(t, TridentVersion("TRIDENT_VERSION = 0.2.1"), haveTrident)
+		must.EqOp(t, RtaLine("RTA_VERSION = 1.2.3"), haveRta)
+		must.EqOp(t, TridentLine("TRIDENT_VERSION = 0.2.1"), haveTrident)
 	})
 
 	t.Run("Makefile does not exist", func(t *testing.T) {
@@ -75,16 +75,16 @@ TRIDENT_VERSION = 0.2.1
 		mainMakefilePath := filepath.Join(t.TempDir(), "Makefile")
 		haveRta, haveTrident, err := readCanonicalDeclarations(mainMakefilePath)
 		must.ErrorIs(t, err, os.ErrNotExist)
-		must.EqOp(t, RtaVersion(""), haveRta)
-		must.EqOp(t, TridentVersion(""), haveTrident)
+		must.EqOp(t, RtaLine(""), haveRta)
+		must.EqOp(t, TridentLine(""), haveTrident)
 	})
 }
 
 func TestReplaceDeclarations(t *testing.T) {
 	t.Parallel()
 
-	rtaDeclaration := RtaVersion("RTA_VERSION = 1.2.3")
-	tridentDeclaration := TridentVersion("TRIDENT_VERSION = 0.2.1")
+	rtaDeclaration := RtaLine("RTA_VERSION = 1.2.3")
+	tridentDeclaration := TridentLine("TRIDENT_VERSION = 0.2.1")
 
 	t.Run("does not add missing declarations", func(t *testing.T) {
 		t.Parallel()
