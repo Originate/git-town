@@ -120,7 +120,6 @@ postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
 
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
-# 	$(GOLANGCILINT) cache clean || true
 	@$(TRIDENT) pitstop --scope=all
 
 ps-all: ${RTA} ${TRIDENT}  # runs all linters
