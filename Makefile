@@ -122,9 +122,8 @@ ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
 	@$(TRIDENT) pitstop --scope=all
 
-ps-all: ${RTA} ${TRIDENT}  # runs all linters
+ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 	@$(CONC) --show=verbose \
-	  "make ps" \
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
 		"cd tools/collector_addf && make ps" \
