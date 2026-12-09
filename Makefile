@@ -13,7 +13,6 @@ CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) --include=go deadcode
 DEPTH        = $(RTA) depth
 GO           = $(RTA) go
-GOLANGCILINT = $(RTA) --include=go golangci-lint
 GOVULNCHECK  = $(RTA) --include=go govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
@@ -88,40 +87,7 @@ install: ${RTA}  # builds for the current platform
 	@$(GO) install -ldflags="-s -w"
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
-	$(GOLANGCILINT) cache clean
 	$(TRIDENT) lint
-
-lint-all: lint ${RTA}  # runs all linters
-	(cd website && make test)
-	$(GOVULNCHECK) ./...
-	@echo lint tools/format_cmp_or
-	@(cd tools/format_cmp_or && make test)
-	@echo lint tools/format_self
-	@(cd tools/format_self && make test)
-	@echo lint tools/format_unittests
-	@(cd tools/format_unittests && make test)
-	@echo lint tools/collector_addf
-	@(cd tools/collector_addf && make test)
-	@echo lint tools/generate_json_schema
-	@(cd tools/generate_json_schema && make test)
-	@echo lint tools/lint_cached_connectors
-	@(cd tools/lint_cached_connectors && make test)
-	@echo lint tools/lint_steps
-	@(cd tools/lint_steps && make test)
-	@echo lint tools/messages_sorted
-	@(cd tools/messages_sorted && make lint)
-	@echo lint tools/optioncompare
-	@(cd tools/optioncompare && make test)
-	@echo lint tools/print_config_exhaustive
-	@(cd tools/print_config_exhaustive && make test)
-	@echo lint tools/stats_release
-	@(cd tools/stats_release && make test)
-	@echo lint tools/tests_sorted
-	@(cd tools/tests_sorted && make test)
-	@echo lint tools/tests_sorted
-	@(cd tools/tests_sorted && make test)
-	@echo lint tools/use_equal
-	@(cd tools/use_equal && make test)
 
 lint-cached-connectors: ${RTA}
 	@$(GO) -C tools/lint_cached_connectors build && ./tools/lint_cached_connectors/lint_cached_connectors
@@ -161,6 +127,30 @@ postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
 	@$(TRIDENT) pitstop --scope=all
+
+ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
+	@$(CONC) --show=verbose \
+		"$(GOVULNCHECK) ./..." \
+		"cd website && make test" \
+		"cd tools/collector_addf && make ps" \
+		"cd tools/format_cmp_or && make ps" \
+		"cd tools/format_self && make ps" \
+		"cd tools/format_unittests && make ps" \
+		"cd tools/generate_json_schema && make ps" \
+		"cd tools/iterate_map && make ps" \
+		"cd tools/lint_cached_connectors && make ps" \
+		"cd tools/lint_steps && make ps" \
+		"cd tools/messages_sorted && make ps" \
+		"cd tools/optioncompare && make ps" \
+		"cd tools/optioncompare_in_tests && make ps" \
+		"cd tools/print_config_exhaustive && make ps" \
+		"cd tools/stats_release && make ps" \
+		"cd tools/sync_tool_versions && make ps" \
+		"cd tools/tests_sorted && make ps" \
+		"cd tools/use_equal && make ps"
+
+setup-ci: ${TRIDENT} ${RTA}  # sets up the CI environment
+	${TRIDENT} install
 
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook

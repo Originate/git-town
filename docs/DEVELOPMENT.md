@@ -319,13 +319,13 @@ This enables useful functionality:
 Quick and efficient linter during development:
 
 ```sh
-make lint
+make ps
 ```
 
-Run all linters reliably like on CI:
+Run all linters like on CI:
 
 ```sh
-make lint-all
+make ps-all
 ```
 
 If the linter complains about formatting issues, run the formatters:
