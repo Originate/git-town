@@ -124,7 +124,7 @@ ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 	@$(TRIDENT) pitstop --scope=all
 
 ps-all: ${RTA}  # runs all linters
-	@$(CONC) --show=names \
+	@$(CONC) --show=verbose \
 	  "make ps" \
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
