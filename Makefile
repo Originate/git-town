@@ -7,7 +7,6 @@ CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
-GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
@@ -80,7 +79,6 @@ install:  # builds for the current platform
 	@go install -ldflags="-s -w"
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
-	$(GOLANGCILINT) cache clean
 	$(TRIDENT) lint
 
 lint-cached-connectors:
