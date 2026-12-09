@@ -151,7 +151,7 @@ make cukethis
 Run all files named `es.feature`:
 
 ```sh
-make cuke-file FILE="$(find . -name es.feature -print | tr '\n' ' ')"
+find . -name es.feature -print0 | xargs -0 -I{} make cuke-file FILE={}
 ```
 
 ### Stubbing out forges in E2E tests

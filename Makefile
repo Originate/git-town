@@ -27,7 +27,7 @@ cuke: install  # runs all end-to-end tests
 	@env $(GO_TEST_ARGS) $(GO) test -v
 
 cuke-file: install  # runs the end-to-end tests in FILE
-	@env $(GO_TEST_ARGS) $(GO) test -- $(FILE)
+	@env $(GO_TEST_ARGS) $(GO) test -- "$(FILE)"
 
 cuke-prof: install  # creates a flamegraph for the end-to-end tests
 	env $(GO_TEST_ARGS) $(GO) test . -v -cpuprofile=godog.out
@@ -208,10 +208,10 @@ unit-text-runner: ${RTA} node_modules
 	@$(NODE) --test text-runner/**/*.test.ts
 
 unit-text-runner-file: ${RTA} node_modules
-	@$(NODE) --test $(FILE)
+	@$(NODE) --test "$(FILE)"
 
 unit-text-runner-only: ${RTA} node_modules
-	@$(NODE) --test-only $(FILE)
+	@$(NODE) --test-only "$(FILE)"
 
 update: ${RTA}  # updates all dependencies
 	$(GO) get -u ./...
