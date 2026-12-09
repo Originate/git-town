@@ -123,7 +123,7 @@ ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # 	$(GOLANGCILINT) cache clean || true
 	@$(TRIDENT) pitstop --scope=all
 
-ps-all: ${RTA}  # runs all linters
+ps-all: ${RTA} ${TRIDENT}  # runs all linters
 	@$(CONC) --show=verbose \
 	  "make ps" \
 		"$(GOVULNCHECK) ./..." \
