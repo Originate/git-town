@@ -188,9 +188,12 @@ UNIT_TEST_DIRS = \
 unit: install  # runs only the unit tests for changed code
 	@env GOGC=off $(GO) test -timeout=30s $(UNIT_TEST_DIRS)
 
-unit-file: install  # runs unit tests in FILE's package or directory
+unit-file: ${RTA}  # runs unit tests in FILE's package or directory
 	@package="$(FILE)"; \
 	case "$$package" in *_test.go) package="$$(cd "$$(dirname "$$package")" && pwd)" ;; esac; \
+	case "$$package" in \
+		internal/test/commands|./internal/test/commands|*/internal/test/commands) make --no-print-directory install ;; \
+	esac; \
 	env GOGC=off $(GO) test $(ARGS) "$$package"
 
 unit-all: install  # runs all the unit tests
