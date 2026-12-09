@@ -12,9 +12,9 @@
   <img src="https://api.netlify.com/api/v1/badges/c2ea5505-be48-42e5-bb8a-b807d18d99ed/deploy-status" alt="Netlify deploy status">
 </p>
 
-Git Town is your Git powertool for high-velocity development.
-It provides additional Git commands that automate the creation, synchronization,
-shipping, and cleanup of Git branches while keeping all branches in sync.
+Git Town is your Git powertool for high-velocity AI development.
+It provides additional Git commands that automate the creation
+and organization of Git branches while keeping them in sync.
 
 Compatible with all popular Git workflows like Git Flow, GitHub Flow,
 GitLab Flow, and trunk-based development.
