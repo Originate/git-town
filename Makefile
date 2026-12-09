@@ -7,7 +7,6 @@ CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
-GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
