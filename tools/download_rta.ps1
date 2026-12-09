@@ -8,12 +8,17 @@ param (
 
 $ErrorActionPreference = "Stop"
 
-if ($env:PROCESSOR_ARCHITECTURE -eq "AMD64") {
+$windowsArchitecture = $env:PROCESSOR_ARCHITEW6432
+if (-not $windowsArchitecture) {
+  $windowsArchitecture = $env:PROCESSOR_ARCHITECTURE
+}
+
+if ($windowsArchitecture -eq "AMD64") {
   $architecture = "intel_64"
-} elseif ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
+} elseif ($windowsArchitecture -eq "ARM64") {
   $architecture = "arm_64"
 } else {
-  throw "unsupported Windows architecture: $env:PROCESSOR_ARCHITECTURE"
+  throw "unsupported Windows architecture: $windowsArchitecture"
 }
 
 $destinationPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
