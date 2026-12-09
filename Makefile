@@ -192,7 +192,7 @@ unit-file: ${RTA}  # runs unit tests in FILE's package or directory
 	@package="$(FILE)"; \
 	case "$$package" in *_test.go) package="$$(cd "$$(dirname "$$package")" && pwd)" ;; esac; \
 	case "$$package" in \
-		internal/test/commands|./internal/test/commands|*/internal/test/commands) make --no-print-directory install ;; \
+		internal/test/commands|./internal/test/commands|*/internal/test/commands) make --no-print-directory install || exit 1 ;; \
 	esac; \
 	env GOGC=off $(GO) test $(ARGS) "$$package"
 
