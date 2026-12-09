@@ -1,20 +1,16 @@
 RTA_VERSION = 0.43.3
 
-RTA          = ../rta@$(RTA_VERSION)
-ALPHASORT    = $(RTA) alphasort
-DEADCODE     = $(RTA) deadcode
-GOFUMPT      = $(RTA) gofumpt
-GOLANGCILINT = $(RTA) golangci-lint
+include ../devtools.mk
 
-fix:  # runs all linters and auto-fixes
+fix: ${RTA}  # runs all linters and auto-fixes
 	$(ALPHASORT) fix
 	$(GOFUMPT) -l -w .
-	go run ../format_unittests/format_unittests.go
+	$(GO) run ../format_unittests/format_unittests.go
 
 help:  # prints all available targets
 	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-lint:  # runs all linters
+lint: ${RTA}  # runs all linters
 	$(DEADCODE) github.com/git-town/git-town/v24/tools/generate_json_schema
 	../ensure_no_files_with_dashes.sh
 	$(GOLANGCILINT) cache clean
@@ -22,7 +18,7 @@ lint:  # runs all linters
 
 test: unit lint  # runs all tests
 
-unit:  # runs only the unit tests
-	go test ./...
+unit: ${RTA}  # runs only the unit tests
+	$(GO) test ./...
 
 .DEFAULT_GOAL := help
