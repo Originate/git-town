@@ -22,21 +22,21 @@ if ($windowsArchitecture -eq "AMD64") {
 }
 
 $destinationPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
-$toolsDir = Split-Path -Parent $destinationPath
-$tempDir = Join-Path $toolsDir "run_that_app_install"
+$toolsDir = [IO.Path]::GetDirectoryName($destinationPath)
+$tempDir = Join-Path ([IO.Path]::GetTempPath()) ("run-that-app-" + [Guid]::NewGuid())
 $zipPath = Join-Path $tempDir "run-that-app.zip"
+$archiveExePath = Join-Path $tempDir "rta.exe"
+$aliasPath = Join-Path $toolsDir "rta.exe"
 $url = "https://github.com/kevgo/run-that-app/releases/download/v${Version}/run_that_app_windows_${architecture}.zip"
 
-Get-ChildItem -Path $toolsDir -Filter "rta*" -File | Remove-Item -Force -ErrorAction SilentlyContinue
-if (Test-Path $tempDir) {
-  Remove-Item -Path $tempDir -Recurse -Force
-}
-New-Item -Path $tempDir -ItemType Directory | Out-Null
+[IO.Directory]::CreateDirectory($tempDir) | Out-Null
 try {
   Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zipPath
-  Expand-Archive -Path $zipPath -DestinationPath $tempDir -Force
-  Move-Item -Path (Join-Path $tempDir "rta.exe") -Destination $destinationPath -Force
-  Copy-Item -Path $destinationPath -Destination (Join-Path $toolsDir "rta.exe") -Force
+  Expand-Archive -LiteralPath $zipPath -DestinationPath $tempDir -Force
+  Copy-Item -LiteralPath $archiveExePath -Destination $aliasPath -Force
+  Move-Item -LiteralPath $archiveExePath -Destination $destinationPath -Force
 } finally {
-  Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $tempDir) {
+    Remove-Item -LiteralPath $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
