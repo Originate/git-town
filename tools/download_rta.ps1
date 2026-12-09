@@ -31,6 +31,7 @@ try {
   Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zipPath
   Expand-Archive -Path $zipPath -DestinationPath $tempDir -Force
   Move-Item -Path (Join-Path $tempDir "rta.exe") -Destination $destinationPath -Force
+  Copy-Item -Path $destinationPath -Destination (Join-Path $toolsDir "rta.exe") -Force
 } finally {
   Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
 }
