@@ -68,6 +68,15 @@ Stage the changes left by a successful command
 and amend the tip commit on each affected branch.
 This rewrites local history while preserving the commit messages.
 Branches where the command leaves no changes keep their original tip commits.
+The command skips observed and contribution branches.
+Other eligible branches in the stack are still visited.
+See [branch types](../branch-types.md) for their ownership rules.
+
+Git Town amends each visited tip independently.
+In a stack, a child branch keeps its original parent commit after
+that parent branch's tip is amended.
+Repair the ancestry separately
+if the child branch needs to contain the new parent tip.
 
 This option requires a command that leaves the branch checked out.
 If an amendment fails, for example because of a Git hook,
@@ -83,8 +92,9 @@ before continuing.
 
 #### `--dry-run`
 
-Test-drive this command:
-It prints the commands that would be run but doesn't execute them.
+Preview the walk without executing the supplied command.
+With `--amend`, the preview omits `git add .` and `git commit --amend --no-edit`
+because those commands depend on changes left by the supplied command.
 
 #### `-h`<br>`--help`
 

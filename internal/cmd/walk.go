@@ -46,6 +46,9 @@ then proceed to the next branch with "git town continue".
 With --amend, Git Town stages changes left by a successful command
 and amends the tip commit on each affected branch.
 This rewrites local history while preserving the commit messages.
+The command skips observed and contribution branches.
+In a stack, each tip is amended independently. A child branch keeps
+its original parent commit, so repair the ancestry separately if needed.
 If an amendment fails, fix the problem and run "git town continue"
 to retry it. The --amend option requires a command that leaves the branch
 checked out. Git Town stops before running the command if uncommitted
@@ -166,6 +169,9 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	}
 	branchesInOtherWorktrees := branchesSnapshot.Branches.BranchesInOtherWorktrees()
 	branchesInCurrentWorktree := branchesToWalk.Remove(branchesInOtherWorktrees...)
+	if amend {
+		branchesInCurrentWorktree = amendableWalkBranches(branchesInCurrentWorktree, &validatedConfig)
+	}
 	return walkData{
 		branchesSnapshot:   branchesSnapshot,
 		branchesToWalk:     branchesInCurrentWorktree,
@@ -179,6 +185,18 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 		previousBranch:     previousBranch,
 		stashSize:          stashSize,
 	}, configdomain.ProgramFlowContinue, nil
+}
+
+func amendableWalkBranches(candidates gitdomain.LocalBranchNames, validatedConfig *config.ValidatedConfig) gitdomain.LocalBranchNames {
+	result := make(gitdomain.LocalBranchNames, 0, len(candidates))
+	for _, branch := range candidates {
+		branchType := validatedConfig.BranchType(branch)
+		if branchType == configdomain.BranchTypeContributionBranch || branchType == configdomain.BranchTypeObservedBranch {
+			continue
+		}
+		result = append(result, branch)
+	}
+	return result
 }
 
 type executeWalkArgs struct {
