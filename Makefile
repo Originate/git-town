@@ -159,6 +159,9 @@ ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 	$(GOLANGCILINT) cache clean
 	@$(TRIDENT) pitstop --scope=all
 
+setup-ci: ${TRIDENT} ${RTA}  # sets up the CI environment
+	${TRIDENT} install
+
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
 
