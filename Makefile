@@ -80,7 +80,6 @@ install:  # builds for the current platform
 	@go install -ldflags="-s -w"
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
-	$(GOLANGCILINT) cache clean
 	$(TRIDENT) lint
 
 ps-all: ps ${RTA}  # runs all linters
@@ -156,7 +155,6 @@ postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
 
 ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
-	$(GOLANGCILINT) cache clean
 	@$(TRIDENT) pitstop --scope=all
 
 setup-ci: ${TRIDENT} ${RTA}  # sets up the CI environment
