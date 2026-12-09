@@ -43,9 +43,10 @@ cukesmokewin: install  # runs the smoke E2E tests on Windows
 cukethis: install  # runs the end-to-end tests that have a @this tag
 	@env $(GO_TEST_ARGS) cukethis=1 $(GO) test . -v -count=1
 
+cukethiswin: export cukethis = 1
 cukethiswin: ${RTA}  # runs the end-to-end tests that have a @this tag on Windows
 	$(GO) install -ldflags "-X github.com/git-town/git-town/v24/internal/cmd.version=-dev -X github.com/git-town/git-town/v24/internal/cmd.buildDate=1/2/3"
-	powershell -Command '$$env:cukethis=1 ; $(GO) test . -v -count=1'
+	powershell -Command "$(GO) test . -v -count=1"
 
 cuke-update: install  # updates the E2E tests based on the actual behavior of Git Town
 	@env $(GO_TEST_ARGS) cukeupdate=1 $(GO) test . -v -count=1
