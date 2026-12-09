@@ -32,7 +32,7 @@ $url = "https://github.com/kevgo/run-that-app/releases/download/v${Version}/run_
 [IO.Directory]::CreateDirectory($tempDir) | Out-Null
 try {
   Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zipPath
-  Expand-Archive -LiteralPath $zipPath -DestinationPath $tempDir -Force
+  Expand-Archive -LiteralPath $zipPath -DestinationPath $tempDir
   Copy-Item -LiteralPath $archiveExePath -Destination $aliasPath -Force
   Move-Item -LiteralPath $archiveExePath -Destination $destinationPath -Force
 } finally {
