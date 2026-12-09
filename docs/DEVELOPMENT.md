@@ -44,8 +44,8 @@ Add an external Go dependency:
 - run `tools/rta go get [dependency]` inside the Git Town folder to register the
   dependency
 - use the new dependency somewhere in the code
-- run `tools/rta go work vendor` to vendor it
 - run `tools/rta go mod tidy` to clean up
+- run `tools/rta go work vendor` to vendor it
 
 Update an external Go module:
 
