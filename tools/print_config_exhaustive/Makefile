@@ -1,9 +1,6 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
+include ../tools.mk
 
-include ../devtools.mk
-
-ps: unit
+ps: unit ${RTA} ${TRIDENT}
 	$(ALPHASORT) fix
 	$(GO) run ../format_unittests/format_unittests.go
 	$(GO) run ../format_self/format_self.go
@@ -13,5 +10,3 @@ ps: unit
 
 unit: ${RTA}  # runs only the unit tests
 	$(GO) test ./...
-
-.DEFAULT_GOAL := ps

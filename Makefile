@@ -1,5 +1,4 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
+include versions.mk
 
 ifeq ($(OS),Windows_NT)
 RTA          = tools/rta@$(RTA_VERSION).exe
@@ -147,7 +146,6 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"cd tools/optioncompare_in_tests && make ps" \
 		"cd tools/print_config_exhaustive && make ps" \
 		"cd tools/stats_release && make ps" \
-		"cd tools/sync_tool_versions && make ps" \
 		"cd tools/tests_sorted && make ps" \
 		"cd tools/use_equal && make ps"
 
@@ -183,7 +181,6 @@ UNIT_TEST_DIRS = \
 	./tools/messages_sorted/... \
 	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
-	./tools/sync_tool_versions/... \
 	./tools/tests_sorted/...
 
 unit: install  # runs only the unit tests for changed code

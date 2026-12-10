@@ -1,9 +1,6 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
+include ../tools.mk
 
-include ../devtools.mk
-
-ps: unit
+ps: unit ${RTA} ${TRIDENT}
 	$(ALPHASORT) fix
 	$(GO) run ../format_self/format_self.go
 	$(TRIDENT) pitstop --scope=all
@@ -12,5 +9,3 @@ ps: unit
 
 unit: ${RTA}  # runs the unit tests
 	@env GOGC=off $(GO) test ./...
-
-.DEFAULT_GOAL := ps

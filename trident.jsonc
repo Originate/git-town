@@ -26,10 +26,6 @@
             "command": "tools/rta go run tools/format_self/format_self.go"
           },
           {
-            "name": "sync tool versions",
-            "command": "tools/rta go run tools/sync_tool_versions/sync_tool_versions.go"
-          },
-          {
             "name": "generate JSON schema",
             "command": "make --no-print-directory generate-json-schema"
           },
