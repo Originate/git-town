@@ -7,7 +7,7 @@ on:
 
 jobs:
   windows:
-    name: E2E (Windows)
+    name: Windows (E2E)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

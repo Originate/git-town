@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    name: lint (Linux)
+    name: Linux (lint)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

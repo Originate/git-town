@@ -7,7 +7,7 @@ on:
 
 jobs:
   end-to-end-old:
-    name: E2E (old Git)
+    name: old Git (E2E)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
