@@ -7,7 +7,7 @@ on:
 
 jobs:
   end-to-end:
-    name: E2E
+    name: smoke tests
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
