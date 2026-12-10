@@ -1,5 +1,11 @@
-RTA          = ../rta@$(RTA_VERSION)
-TRIDENT      = ../trident@$(TRIDENT_VERSION)
+ifeq ($(OS),Windows_NT)
+  EXE = .exe
+else
+  EXE =
+endif
+
+RTA          = ../rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = ../trident@$(TRIDENT_VERSION)$(EXE)
 ALPHASORT    = $(RTA) alphasort
 DEADCODE     = $(RTA) deadcode
 

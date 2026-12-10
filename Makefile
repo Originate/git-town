@@ -1,7 +1,13 @@
 include versions.mk
 
-RTA          = tools/rta@$(RTA_VERSION)
-TRIDENT      = tools/trident@$(TRIDENT_VERSION)
+ifeq ($(OS),Windows_NT)
+  EXE = .exe
+else
+  EXE =
+endif
+
+RTA          = tools/rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
