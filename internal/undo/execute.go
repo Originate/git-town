@@ -1,6 +1,7 @@
 package undo
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -39,6 +40,18 @@ func Execute(args ExecuteArgs) error {
 	if args.RunState.DryRun {
 		return nil
 	}
+	expectedBranch, commandStarted := args.RunState.PendingWalkAmendment()
+	if branch, hasBranch := expectedBranch.Get(); hasBranch {
+		if args.Git.HasMergeInProgress(args.Backend) {
+			return errors.New(messages.WalkAmendMergeInProgress)
+		}
+		if commandStarted {
+			if err := discardWalkAmendmentChanges(args, branch); err != nil {
+				return err
+			}
+			args.HasOpenChanges = false
+		}
+	}
 	program := CreateUndoForFinishedProgram(CreateUndoProgramArgs{
 		Backend:        args.Backend,
 		Config:         args.Config,
@@ -67,4 +80,25 @@ func Execute(args ExecuteArgs) error {
 	}
 	print.Footer(args.Config.NormalConfig.Verbose, args.CommandsCounter.Immutable(), args.FinalMessages.Result())
 	return nil
+}
+
+// discardWalkAmendmentChanges removes changes without creating a commit that
+// would be missing from the branch snapshots used for the rest of undo.
+func discardWalkAmendmentChanges(args ExecuteArgs, branch gitdomain.LocalBranchName) error {
+	currentBranch, err := args.Git.CurrentBranchFromHEAD(args.Backend)
+	if err != nil {
+		return err
+	}
+	if !currentBranch.EqualSome(branch) {
+		return fmt.Errorf(messages.UndoWalkAmendBranchNotCheckedOut, branch)
+	}
+	hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)
+	if err != nil || !hasChanges {
+		return err
+	}
+	// Include untracked files left by a command that failed before staging.
+	if err := args.Git.StageFiles(args.Frontend, "-A"); err != nil {
+		return err
+	}
+	return args.Git.DiscardOpenChangesIgnoringSubmoduleWorktrees(args.Frontend)
 }

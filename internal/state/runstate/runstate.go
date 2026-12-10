@@ -71,6 +71,25 @@ func (self *RunState) MarkAsUnfinished(gitCommands git.Commands, backend subshel
 	return nil
 }
 
+// PendingWalkAmendment returns the branch in the current amendment segment
+// and whether its command has started.
+func (self *RunState) PendingWalkAmendment() (Option[gitdomain.LocalBranchName], bool) {
+	for _, opcode := range self.RunProgram {
+		switch step := opcode.(type) {
+		case *opcodes.ProgramEndOfBranch:
+			return None[gitdomain.LocalBranchName](), false
+		case *opcodes.ValidateCleanWorktreeForAmend:
+			if step.BeforeFirstCheckout {
+				return None[gitdomain.LocalBranchName](), false
+			}
+			return Some(step.Branch), false
+		case *opcodes.CommitAmendIfNeeded:
+			return Some(step.Branch), true
+		}
+	}
+	return None[gitdomain.LocalBranchName](), false
+}
+
 // RegisterUndoablePerennialCommit stores the given commit on a perennial branch as undoable.
 // This method is used as a callback.
 func (self *RunState) RegisterUndoablePerennialCommit(commit gitdomain.SHA) {
