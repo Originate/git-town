@@ -1,8 +1,4 @@
-ifeq ($(OS),Windows_NT)
-  EXE = .exe
-else
-  EXE =
-endif
+include ../../versions.mk
 
 RTA          = ../rta@$(RTA_VERSION)$(EXE)
 TRIDENT      = ../trident@$(TRIDENT_VERSION)$(EXE)
