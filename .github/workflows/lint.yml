@@ -1,3 +1,5 @@
+name: linters
+
 on:
   push:
     branches: [main]

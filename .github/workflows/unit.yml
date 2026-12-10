@@ -1,3 +1,5 @@
+name: unit tests
+
 on:
   push:
     branches: [main]
