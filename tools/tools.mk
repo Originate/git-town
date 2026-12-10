@@ -7,7 +7,7 @@ DEADCODE     = $(RTA) deadcode
 
 # installs the tool binaries using the rules in the root Makefile
 ${RTA}:
-	@$(MAKE) -C ../.. tools/rta@$(RTA_VERSION)
+	@$(MAKE) -C ../.. --no-print-directory tools/rta@$(RTA_VERSION)
 
 ${TRIDENT}:
-	@$(MAKE) -C ../.. tools/trident@$(TRIDENT_VERSION)
+	@$(MAKE) -C ../.. --no-print-directory tools/trident@$(TRIDENT_VERSION)
