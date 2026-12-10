@@ -1,4 +1,3 @@
-include ../../versions.mk
 include ../tools.mk
 
 ps: unit ${RTA} ${TRIDENT}
