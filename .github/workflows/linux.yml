@@ -43,7 +43,7 @@ jobs:
         shell: 'script -q -e -c "bash {0}"' # this creates /dev/tty needed by BubbleTea
 
   end-to-end-old:
-    name: E2E (old Git)
+    name: E2E with old Git
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
