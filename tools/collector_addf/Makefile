@@ -1,4 +1,3 @@
-include ../../versions.mk
 include ../tools.mk
 
 ps: ${RTA} ${TRIDENT}
