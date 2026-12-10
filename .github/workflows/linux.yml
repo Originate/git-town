@@ -1,9 +1,46 @@
-name: end-to-end tests on old Git version
+name: Linux
+
 on:
   push:
     branches: [main]
   pull_request:
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make setup-ci
+      - run: make ps-all
+      - name: Indicate formatting issues
+        run: git diff HEAD --exit-code --color
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make unit-race
+      - run: make unit-text-runner
+
+  end-to-end:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: sudo apt update
+      - name: install Spanish language pack
+        run: sudo apt-get install language-pack-es language-pack-es-base
+      - run: make cuke
+        shell: 'script -q -e -c "bash {0}"' # this creates /dev/tty needed by BubbleTea
+
   end-to-end-old:
     runs-on: ubuntu-latest
     steps:
