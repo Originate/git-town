@@ -1,5 +1,5 @@
-include ../../versions.make
-include ../tools.make
+include ../../versions.mk
+include ../tools.mk
 
 ps: unit
 	$(ALPHASORT) fix

@@ -1,4 +1,4 @@
-include ../versions.make
+include ../versions.mk
 
 RTA     = ../tools/rta@$(RTA_VERSION)
 MDBOOK  = $(RTA) mdbook
