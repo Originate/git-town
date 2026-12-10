@@ -1,5 +1,4 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
+include ../../versions.make
 
 RTA          = ../rta@$(RTA_VERSION)
 TRIDENT      = ../trident@$(TRIDENT_VERSION)
