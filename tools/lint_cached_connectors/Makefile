@@ -1,7 +1,7 @@
 include ../../versions.mk
 include ../tools.mk
 
-ps: unit
+ps: unit ${RTA} ${TRIDENT}
 	$(ALPHASORT) fix
 	go run ../format_self/format_self.go
 	$(TRIDENT) pitstop --scope=all

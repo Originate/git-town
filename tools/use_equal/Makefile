@@ -1,7 +1,7 @@
 include ../../versions.mk
 include ../tools.mk
 
-ps: unit
+ps: unit ${RTA} ${TRIDENT}
 	go run ../format_unittests/format_unittests.go
 	go run ../format_self/format_self.go
 	$(ALPHASORT) fix
