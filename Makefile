@@ -231,13 +231,13 @@ deadcode: ${RTA}
 
 ${RTA}:
 	@rm -f tools/rta*
-	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s rta@${RTA_VERSION} tools/rta
+	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION}${EXE})
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 
 ${TRIDENT}:
 	@rm -f tools/trident*
-	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
-	@ln -s trident@${TRIDENT_VERSION} tools/trident
+	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION}${EXE})
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"
