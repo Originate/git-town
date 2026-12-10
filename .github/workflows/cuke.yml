@@ -1,4 +1,4 @@
-name: end-to-end tests
+name: E2E
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
 
 jobs:
   end-to-end:
+    name: current
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
