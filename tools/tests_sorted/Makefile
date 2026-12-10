@@ -1,10 +1,5 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
-
-RTA          = ../rta@$(RTA_VERSION)
-TRIDENT      = ../trident@$(TRIDENT_VERSION)
-ALPHASORT    = $(RTA) alphasort
-DEADCODE     = $(RTA) deadcode
+include ../../versions.mk
+include ../tools.mk
 
 ps: unit
 	$(ALPHASORT) fix
@@ -15,5 +10,3 @@ ps: unit
 
 unit:  # runs only the unit tests
 	go test ./...
-
-.DEFAULT_GOAL := ps
