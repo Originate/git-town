@@ -1,11 +1,5 @@
 include versions.mk
 
-ifeq ($(OS),Windows_NT)
-  EXE = .exe
-else
-  EXE =
-endif
-
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 CONC         = $(RTA) conc
