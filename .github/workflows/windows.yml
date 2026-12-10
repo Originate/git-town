@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  windows:
+  end-to-end:
+    name: E2E
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
