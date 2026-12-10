@@ -1,5 +1,3 @@
-name: release
-
 permissions:
   contents: write
 
@@ -10,6 +8,7 @@ on:
 
 jobs:
   create-release:
+    name: release
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4

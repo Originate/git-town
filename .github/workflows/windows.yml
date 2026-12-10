@@ -1,5 +1,3 @@
-name: windows
-
 on:
   push:
     branches: [main]

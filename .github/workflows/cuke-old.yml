@@ -1,10 +1,11 @@
-name: end-to-end tests on old Git version
 on:
   push:
     branches: [main]
   pull_request:
+
 jobs:
   end-to-end-old:
+    name: end-to-end tests on old Git version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
