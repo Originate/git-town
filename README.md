@@ -5,10 +5,8 @@
     <img alt="Git Town logo" src="https://raw.githubusercontent.com/git-town/git-town/main/website/src/logo.svg">
   </picture>
   <br>
-  <img src="https://github.com/git-town/git-town/actions/workflows/cuke.yml/badge.svg" alt="end-to-end test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/unit.yml/badge.svg" alt="unit test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/lint.yml/badge.svg" alt="linters and documentation test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="windows tests">
+  <img src="https://github.com/git-town/git-town/actions/workflows/linux.yml/badge.svg" alt="Linux test status">
+  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="Windows test status">
   <img src="https://api.netlify.com/api/v1/badges/c2ea5505-be48-42e5-bb8a-b807d18d99ed/deploy-status" alt="Netlify deploy status">
 </p>
 
