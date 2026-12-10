@@ -1,9 +1,5 @@
 include ../../versions.make
-
-RTA          = ../rta@$(RTA_VERSION)
-TRIDENT      = ../trident@$(TRIDENT_VERSION)
-ALPHASORT    = $(RTA) alphasort
-DEADCODE     = $(RTA) deadcode
+include ../tools.make
 
 ps:
 	$(ALPHASORT) fix
@@ -11,5 +7,3 @@ ps:
 	$(TRIDENT) pitstop --scope=all
 	$(DEADCODE) github.com/git-town/git-town/tools/iterate_map
 	../ensure_no_files_with_dashes.sh
-
-.DEFAULT_GOAL := ps

@@ -1,9 +1,5 @@
 include ../../versions.make
-
-RTA          = ../rta@$(RTA_VERSION)
-TRIDENT      = ../trident@$(TRIDENT_VERSION)
-ALPHASORT    = $(RTA) alphasort
-DEADCODE     = $(RTA) deadcode
+include ../tools.make
 
 ps: unit
 	go run ../format_unittests/format_unittests.go
@@ -15,5 +11,3 @@ ps: unit
 
 unit:  # runs only the unit tests
 	go test ./...
-
-.DEFAULT_GOAL := ps
