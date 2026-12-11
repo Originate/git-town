@@ -1,4 +1,4 @@
-go 1.27
+go 1.27.5
 
 use (
 	.
@@ -15,6 +15,7 @@ use (
 	./tools/optioncompare_in_tests
 	./tools/print_config_exhaustive
 	./tools/stats_release
+	./tools/go_version
 	./tools/tests_sorted
 	./tools/use_equal
 )
