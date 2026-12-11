@@ -32,6 +32,10 @@
           {
             "name": "generate opcodes",
             "command": "tools/generate_opcodes_all.sh"
+          },
+          {
+            "name": "sync Go version",
+            "command": "make sync-go-version"
           }
         ]
       },
