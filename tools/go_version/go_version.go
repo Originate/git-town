@@ -29,6 +29,7 @@ func (self GoVersion) String() string {
 }
 
 const (
+	developmentDocPath         = "docs/DEVELOPMENT.md"
 	devcontainerDockerfilePath = ".devcontainer/Dockerfile"
 	goModFileName              = "go.mod"
 	goWorkPath                 = "go.work"
@@ -36,6 +37,8 @@ const (
 )
 
 var (
+	// matches the Go version in the setup instructions of the development documentation, for example "install [Go](https://golang.org) version 1.27"
+	developmentDocGoRE = regexp.MustCompile(`(install \[Go\]\([^)]*\) version )(\d+(?:\.\d+)*)`)
 	// matches the "go" directive in go.mod and go.work files
 	goDirectiveRE = regexp.MustCompile(`(?m)^go[ \t]+(\S+)[ \t]*$`)
 	// matches the Go version in the base image of a Dockerfile, for example "FROM mcr.microsoft.com/devcontainers/go:1.27"
@@ -104,7 +107,19 @@ func SyncGoVersion(rootDir string) error {
 	if err := updateFile(filepath.Join(rootDir, miseTomlPath), goVersion, UpdateMiseToml); err != nil {
 		return err
 	}
-	return updateFile(filepath.Join(rootDir, filepath.FromSlash(devcontainerDockerfilePath)), goVersion, UpdateDockerfile)
+	if err := updateFile(filepath.Join(rootDir, filepath.FromSlash(devcontainerDockerfilePath)), goVersion, UpdateDockerfile); err != nil {
+		return err
+	}
+	return updateFile(filepath.Join(rootDir, filepath.FromSlash(developmentDocPath)), goVersion, UpdateDevelopmentDoc)
+}
+
+// UpdateDevelopmentDoc updates the Go version in the setup instructions of the given DEVELOPMENT.md content to the given Go version.
+// The setup instructions mention only the major and minor Go version.
+func UpdateDevelopmentDoc(content string, goVersion GoVersion) (string, error) {
+	if !developmentDocGoRE.MatchString(content) {
+		return content, errors.New("no Go installation instructions found")
+	}
+	return developmentDocGoRE.ReplaceAllString(content, "${1}"+goVersion.MajorMinor()), nil
 }
 
 // UpdateDockerfile updates the Go base image in the given Dockerfile content to the given Go version.

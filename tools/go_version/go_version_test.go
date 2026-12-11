@@ -75,6 +75,7 @@ func TestSyncGoVersion(t *testing.T) {
 		writeFile(t, filepath.Join(rootDir, "go.work"), "go 1.27\n\nuse (\n\t.\n\t./tools/one\n)\n")
 		writeFile(t, filepath.Join(rootDir, "mise.toml"), "[tools]\ngo = \"1.26\"\n")
 		writeFile(t, filepath.Join(rootDir, ".devcontainer", "Dockerfile"), "FROM mcr.microsoft.com/devcontainers/go:1.23\n\nRUN echo hello\n")
+		writeFile(t, filepath.Join(rootDir, "docs", "DEVELOPMENT.md"), "## Setup\n\n1. install [Go](https://golang.org) version 1.26\n2. install Make\n")
 		writeFile(t, filepath.Join(rootDir, "tools", "one", "go.mod"), "module example.com/one\n\ngo 1.23\n")
 		writeFile(t, filepath.Join(rootDir, "tools", "two", "go.mod"), "module example.com/two\n\ngo 1.27\n\nrequire example.com/lib v1.0.0\n")
 		err := syncGoVersion.SyncGoVersion(rootDir)
@@ -83,8 +84,32 @@ func TestSyncGoVersion(t *testing.T) {
 		must.EqOp(t, "go 1.27.5\n\nuse (\n\t.\n\t./tools/one\n)\n", readFile(t, filepath.Join(rootDir, "go.work")))
 		must.EqOp(t, "[tools]\ngo = \"1.27.5\"\n", readFile(t, filepath.Join(rootDir, "mise.toml")))
 		must.EqOp(t, "FROM mcr.microsoft.com/devcontainers/go:1.27\n\nRUN echo hello\n", readFile(t, filepath.Join(rootDir, ".devcontainer", "Dockerfile")))
+		must.EqOp(t, "## Setup\n\n1. install [Go](https://golang.org) version 1.27\n2. install Make\n", readFile(t, filepath.Join(rootDir, "docs", "DEVELOPMENT.md")))
 		must.EqOp(t, "module example.com/one\n\ngo 1.27.5\n", readFile(t, filepath.Join(rootDir, "tools", "one", "go.mod")))
 		must.EqOp(t, "module example.com/two\n\ngo 1.27.5\n\nrequire example.com/lib v1.0.0\n", readFile(t, filepath.Join(rootDir, "tools", "two", "go.mod")))
+	})
+
+	t.Run("UpdateDevelopmentDoc", func(t *testing.T) {
+		t.Parallel()
+		t.Run("older minor version", func(t *testing.T) {
+			t.Parallel()
+			give := "## Setup\n\n1. install [Go](https://golang.org) version 1.27\n2. install [Make](https://www.gnu.org/software/make)\n"
+			have, err := syncGoVersion.UpdateDevelopmentDoc(give, "1.28.1")
+			must.NoError(t, err)
+			must.EqOp(t, "## Setup\n\n1. install [Go](https://golang.org) version 1.28\n2. install [Make](https://www.gnu.org/software/make)\n", have)
+		})
+		t.Run("patch version in the docs", func(t *testing.T) {
+			t.Parallel()
+			give := "1. install [Go](https://go.dev) version 1.27.2\n"
+			have, err := syncGoVersion.UpdateDevelopmentDoc(give, "1.27.5")
+			must.NoError(t, err)
+			must.EqOp(t, "1. install [Go](https://go.dev) version 1.27\n", have)
+		})
+		t.Run("no Go installation instructions", func(t *testing.T) {
+			t.Parallel()
+			_, err := syncGoVersion.UpdateDevelopmentDoc("## Setup\n\n1. install Make\n", "1.27.5")
+			must.Error(t, err)
+		})
 	})
 
 	t.Run("UpdateDockerfile", func(t *testing.T) {
