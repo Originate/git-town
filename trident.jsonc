@@ -35,7 +35,7 @@
           },
           {
             "name": "sync Go version",
-            "command": "go run tools/go_version/go_version.go"
+            "command": "make sync-go-version"
           }
         ]
       },
