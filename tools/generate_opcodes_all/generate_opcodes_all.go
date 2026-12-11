@@ -97,7 +97,9 @@ func RenderAllFile(opcodeNames []OpcodeName) string {
 	result.WriteString("func All() []shared.Opcode {\n")
 	result.WriteString("\treturn []shared.Opcode{\n")
 	for _, opcodeName := range sortedNames {
-		result.WriteString("\t\t&" + opcodeName.String() + "{},\n")
+		result.WriteString("\t\t&")
+		result.WriteString(opcodeName.String())
+		result.WriteString("{},\n")
 	}
 	result.WriteString("\t} //exhaustruct:ignore\n")
 	result.WriteString("}\n")
