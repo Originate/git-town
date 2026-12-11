@@ -160,7 +160,6 @@ stats-release:  # displays statistics about the changes since the last release
 sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
 	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
 	go work vendor
-	go mod tidy
 
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \
