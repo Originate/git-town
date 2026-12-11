@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    name: lint on Mac
+    name: pitstop
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,6 +15,6 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make setup-ci
-      - run: make ps-all
+      - run: make ps
       - name: Indicate formatting issues
         run: git diff HEAD --exit-code --color
