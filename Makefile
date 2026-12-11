@@ -138,6 +138,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"cd tools/format_self && make ps" \
 		"cd tools/format_unittests && make ps" \
 		"cd tools/generate_json_schema && make ps" \
+		"cd tools/generate_opcodes_all && make ps" \
 		"cd tools/iterate_map && make ps" \
 		"cd tools/lint_cached_connectors && make ps" \
 		"cd tools/lint_steps && make ps" \
@@ -182,6 +183,7 @@ UNIT_TEST_DIRS = \
 	./pkg/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
+	./tools/generate_opcodes_all/... \
 	./tools/lint_cached_connectors/... \
 	./tools/lint_steps/... \
 	./tools/messages_sorted/... \
