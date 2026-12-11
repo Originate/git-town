@@ -136,6 +136,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"cd tools/optioncompare_in_tests && make ps" \
 		"cd tools/print_config_exhaustive && make ps" \
 		"cd tools/stats_release && make ps" \
+		"cd tools/go_version && make ps" \
 		"cd tools/tests_sorted && make ps" \
 		"cd tools/use_equal && make ps"
 
@@ -156,6 +157,11 @@ stats: ${RTA}  # shows code statistics
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
+sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
+	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
+	go mod tidy
+	go work vendor
+
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \
 		| grep -v Makefile \
@@ -171,6 +177,7 @@ UNIT_TEST_DIRS = \
 	./tools/messages_sorted/... \
 	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
+	./tools/go_version/... \
 	./tools/tests_sorted/...
 
 unit: install  # runs only the unit tests for changed code
@@ -205,6 +212,7 @@ deadcode: ${RTA}
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_self" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_unittests" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/stats_release" \
+		"$(DEADCODE) github.com/git-town/git-town/tools/go_version" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/lint_steps" \
 		"$(DEADCODE) -test github.com/git-town/git-town/v24 \
 			| grep -v BranchExists \
