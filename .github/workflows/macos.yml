@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    name: pitstop
+    name: tool check
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
