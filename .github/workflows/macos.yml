@@ -7,6 +7,7 @@ on:
 
 jobs:
   lint:
+    name: lint on Mac
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
