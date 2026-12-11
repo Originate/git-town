@@ -15,7 +15,7 @@ use (
 	./tools/optioncompare_in_tests
 	./tools/print_config_exhaustive
 	./tools/stats_release
-	./tools/sync_go_version
+	./tools/go_version
 	./tools/tests_sorted
 	./tools/use_equal
 )

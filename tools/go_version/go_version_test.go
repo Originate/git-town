@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	syncGoVersion "github.com/git-town/git-town/tools/sync_go_version"
+	syncGoVersion "github.com/git-town/git-town/tools/go_version"
 	"github.com/shoenig/test/must"
 )
 
