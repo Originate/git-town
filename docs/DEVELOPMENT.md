@@ -19,20 +19,21 @@ This monorepo contains a number of codebases:
 
 ## Setup
 
-1. install [Make](https://www.gnu.org/software/make)
+1. optionally: install [Go](https://golang.org) version 1.27
+2. install [Make](https://www.gnu.org/software/make)
    - Mac and Linux users have this out of the box
    - Windows users can install
      [Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm) or
      run `choco install make` if [Chocolatey](https://chocolatey.org) is
      available.
-2. If you want to use the Git Town executable compiled from source,
+3. If you want to use the Git Town executable compiled from source,
    add `~/go/bin` (or wherever `go install` puts executables on your machine) to
    your $PATH environment variable.
-3. run quick check locally: <code type="make/command" dir="..">make ps</code>
-4. run all CI tests locally: <code type="make/command" dir="..">make full</code>
-5. install Git Town locally into `~/go/bin`:
+4. run quick check locally: <code type="make/command" dir="..">make ps</code>
+5. run all CI tests locally: <code type="make/command" dir="..">make full</code>
+6. install Git Town locally into `~/go/bin`:
    <code type="make/command" dir="..">make install</code>
-6. To auto-format changes when committing,
+7. To auto-format changes when committing,
    run <code type="make/command" dir="..">make setup-githooks</code>.
 
 ## Dependencies
