@@ -2,6 +2,7 @@
 package cmd
 
 import (
+	"github.com/git-town/git-town/v24/internal/cli/print"
 	"github.com/git-town/git-town/v24/internal/cmd/config"
 	"github.com/git-town/git-town/v24/internal/cmd/ship"
 	"github.com/git-town/git-town/v24/internal/cmd/status"
@@ -47,5 +48,12 @@ func Execute() error {
 	rootCmd.AddCommand(undoCmd())
 	rootCmd.AddCommand(upCmd())
 	rootCmd.AddCommand(walkCommand())
-	return rootCmd.Execute()
+	command, err := rootCmd.ExecuteC()
+	if err != nil && command != nil && command.Name() == "status" {
+		jsonOutput, _ := command.Flags().GetBool("json")
+		if jsonOutput {
+			return &print.StderrError{Err: err}
+		}
+	}
+	return err
 }

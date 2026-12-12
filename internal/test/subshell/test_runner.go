@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	"github.com/git-town/git-town/v24/internal/gohacks/bytestream"
@@ -216,8 +217,10 @@ func (self *TestRunner) QueryWithCode(opts *Options, cmd string, args ...string)
 	subProcess.Dir = filepath.Join(self.WorkingDir, opts.Dir)
 	subProcess.Env = opts.Env
 	var outputBuf bytes.Buffer
-	subProcess.Stdout = &outputBuf
-	subProcess.Stderr = &outputBuf
+	var stdoutBuf bytes.Buffer
+	var outputMutex sync.Mutex
+	subProcess.Stdout = &lockedOutputWriter{Mutex: &outputMutex, Writer: io.MultiWriter(&outputBuf, &stdoutBuf)}
+	subProcess.Stderr = &lockedOutputWriter{Mutex: &outputMutex, Writer: &outputBuf}
 	var err error
 	if input, hasInput := opts.Input.Get(); hasInput {
 		var stdin io.WriteCloser
@@ -277,6 +280,7 @@ func (self *TestRunner) QueryWithCode(opts *Options, cmd string, args ...string)
 	return RunResult{
 		ExitCode: exitCode,
 		Output:   output,
+		Stdout:   stdoutBuf.String(),
 	}, err
 }
 
@@ -336,4 +340,16 @@ type Options struct {
 type RunResult struct {
 	ExitCode int
 	Output   string
+	Stdout   string //exhaustruct:optional
+}
+
+type lockedOutputWriter struct {
+	Mutex  *sync.Mutex
+	Writer io.Writer
+}
+
+func (self *lockedOutputWriter) Write(data []byte) (int, error) {
+	self.Mutex.Lock()
+	defer self.Mutex.Unlock()
+	return self.Writer.Write(data)
 }

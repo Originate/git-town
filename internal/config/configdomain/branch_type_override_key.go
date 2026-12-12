@@ -25,7 +25,7 @@ func NewBranchTypeOverrideKeyForBranch(branch gitdomain.LocalBranchName) BranchT
 // Branch provides the name of the child branch encoded in this LineageKey.
 func (self BranchTypeOverrideKey) Branch() gitdomain.LocalBranchName {
 	text := strings.TrimSuffix(strings.TrimPrefix(self.String(), BranchSpecificKeyPrefix), BranchTypeSuffix)
-	return gitdomain.LocalBranchNameOrPanic(stringss.Trim(text))
+	return gitdomain.LocalBranchName(stringss.Trim(text))
 }
 
 func IsBranchTypeOverrideKey(key string) bool {

@@ -16,11 +16,30 @@ func TestNewBranchTypeOverridesFromSnapshot(t *testing.T) {
 		"git-town-branch.branch-3.parent":     "main",
 		"git-town.prototype-branches":         "foo",
 	}
-	have, err := config.NewBranchTypeOverridesInSnapshot(snapshot, false, nil)
+	have, err := config.NewBranchTypeOverridesInSnapshot(snapshot, true, false, nil)
 	must.NoError(t, err)
 	want := configdomain.BranchTypeOverrides{
 		"branch-1": configdomain.BranchTypeFeatureBranch,
 		"branch-2": configdomain.BranchTypeObservedBranch,
 	}
+
 	must.Eq(t, want, have)
+}
+
+func TestReadOnlySnapshotRejectsInvalidEntries(t *testing.T) {
+	t.Parallel()
+	for _, key := range []configdomain.Key{
+		"git-town-branch..branchtype",
+		"git-town-branch.feature.branchtype",
+		"git-town-branch..parent",
+		"git-town-branch.feature.parent",
+	} {
+		t.Run(key.String(), func(t *testing.T) {
+			t.Parallel()
+			snapshot := configdomain.SingleSnapshot{key: ""}
+			_, err := config.NewPartialConfigFromSnapshot(snapshot, false, false, nil)
+			must.Error(t, err)
+			must.Eq(t, "", snapshot[key])
+		})
+	}
 }
