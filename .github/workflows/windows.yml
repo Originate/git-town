@@ -25,5 +25,4 @@ jobs:
         with:
           go-version-file: go.mod
       - run: choco install unzip -y
-      - run: make setup-ci
       - run: make fix
